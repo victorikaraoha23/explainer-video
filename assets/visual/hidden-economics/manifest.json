@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "packId": "supermarket-route-foreground-v1",
+  "styleId": "vikara-economics-editorial",
+  "assets": [
+    {
+      "id": "foreground.shelf-endcaps",
+      "file": "supermarket-route-foreground.svg",
+      "mediaType": "image/svg+xml",
+      "width": 1080,
+      "height": 1920,
+      "alpha": true,
+      "role": "bg_near",
+      "depth": 0.94,
+      "parallax": 1.65,
+      "continuityId": "supermarket-route-store-layout",
+      "generation": "deterministic-vector-art",
+      "version": 1,
+      "description": "Transparent near-camera shelf endcaps and grocery silhouettes framing the supermarket aisle."
+    }
+  ]
+}

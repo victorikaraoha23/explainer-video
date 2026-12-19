@@ -5,9 +5,10 @@ const EASINGS = {
   easeInOutCubic: Easing.easeInOutCubic,
   easeOutCubic: Easing.easeOutCubic,
 };
-const BEHAVIORS = new Set(["float", "drift", "pulse", "rotate", "fade", "moveX", "moveY", "draw"]);
+const BEHAVIORS = new Set(["float", "drift", "pulse", "rotate", "fade", "moveX", "moveY", "draw", "path"]);
 const GRAPHIC_TYPES = new Set(["text", "rect", "circle", "line", "polygon"]);
-const ASSET_PATH = /^(?!\/)(?![a-z]+:)[a-zA-Z0-9._/-]+\.(?:png|jpe?g)$/i;
+const LAYER_ROLES = new Set(["bg_far", "bg_mid", "bg_near", "subject", "prop", "fx", "shadow", "environment"]);
+const ASSET_PATH = /^(?!\/)(?![a-z]+:)[a-zA-Z0-9._/-]+\.(?:png|jpe?g|webp|svg)$/i;
 const HEX_COLOR = /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i;
 const clamp01 = (v) => clamp(v, 0, 1);
 const progress = (t, start, end) => clamp01((t - start) / Math.max(0.001, end - start));
@@ -20,7 +21,10 @@ function validateBehaviorList(behavior, duration, id, errors) {
     if (b.frequency !== undefined && !(Number.isFinite(b.frequency) && b.frequency > 0)) errors.push(`${id}: behavior frequency must be positive`);
     for (const key of ["amplitude", "from", "to"]) if (b[key] !== undefined && !Number.isFinite(b[key])) errors.push(`${id}: behavior ${key} must be finite`);
     if (["moveX", "moveY"].includes(b.type) && (![b.from, b.to].every(Number.isFinite) || b.easing !== undefined && !Object.hasOwn(EASINGS, b.easing))) errors.push(`${id}: ${b.type} requires finite from/to and a supported easing`);
-    if (b.type === "draw" && b.type === "draw" && b.from !== undefined && (b.from < 0 || b.from > 1)) errors.push(`${id}: draw from must be between 0 and 1`);
+    if (b.type === "rotate" && b.easing !== undefined && !Object.hasOwn(EASINGS, b.easing)) errors.push(`${id}: rotate requires a supported easing`);
+    if (b.type === "path" && b.orient !== undefined && typeof b.orient !== "boolean") errors.push(`${id}: path orient must be boolean`);
+    if (b.type === "path" && (!Array.isArray(b.points) || b.points.length < 2 || b.points.length > 32 || b.points.some((point) => !Array.isArray(point) || point.length !== 2 || !point.every(Number.isFinite)) || b.easing !== undefined && !Object.hasOwn(EASINGS, b.easing))) errors.push(`${id}: path requires 2–32 finite [x,y] points and a supported easing`);
+    if (b.type === "draw" && b.from !== undefined && (b.from < 0 || b.from > 1)) errors.push(`${id}: draw from must be between 0 and 1`);
     if (b.type === "fade" || b.type === "draw") {
       for (const key of ["from", "to"]) if (b[key] !== undefined && (b[key] < 0 || b[key] > 1)) errors.push(`${id}: fade ${key} must be between 0 and 1`);
     }
@@ -61,6 +65,8 @@ export function validateSceneSpec(spec) {
     if (!(layer.width > 0 && layer.height > 0)) errors.push(`${layer.id || "layer"} dimensions must be positive`);
     if (layer.depth < 0 || layer.depth > 1) errors.push(`${layer.id || "layer"} depth must be between 0 and 1`);
     if (layer.opacity !== undefined && (!Number.isFinite(layer.opacity) || layer.opacity < 0 || layer.opacity > 1)) errors.push(`${layer.id}: opacity must be between 0 and 1`);
+    if (layer.role !== undefined && !LAYER_ROLES.has(layer.role)) errors.push(`${layer.id}: unsupported layer role`);
+    if (layer.parallax !== undefined && (!Number.isFinite(layer.parallax) || layer.parallax < 0 || layer.parallax > 2)) errors.push(`${layer.id}: parallax must be between 0 and 2`);
     if (layer.fit !== undefined && !["contain", "cover", "stretch"].includes(layer.fit)) errors.push(`${layer.id}: unsupported fit mode`);
     validateBehaviorList(layer.behavior, spec.duration, layer.id || "layer", errors);
   }
@@ -73,6 +79,7 @@ export function validateSceneSpec(spec) {
     for (const key of ["x", "y", "depth"]) if (!Number.isFinite(graphic[key])) errors.push(`${graphic.id}: missing numeric ${key}`);
     if (graphic.depth < 0 || graphic.depth > 1) errors.push(`${graphic.id}: depth must be between 0 and 1`);
     if (graphic.opacity !== undefined && (!Number.isFinite(graphic.opacity) || graphic.opacity < 0 || graphic.opacity > 1)) errors.push(`${graphic.id}: opacity must be between 0 and 1`);
+    if (graphic.parallax !== undefined && (!Number.isFinite(graphic.parallax) || graphic.parallax < 0 || graphic.parallax > 2)) errors.push(`${graphic.id}: parallax must be between 0 and 2`);
     if (graphic.type === "text") {
       if (typeof graphic.text !== "string" || !graphic.text.trim() || graphic.text.length > 160) errors.push(`${graphic.id}: text must contain 1–160 characters`);
       if (!(Number.isFinite(graphic.size) && graphic.size >= 16 && graphic.size <= 180)) errors.push(`${graphic.id}: text size must be 16–180`);
@@ -121,27 +128,64 @@ export function evaluateBehavior(behavior, t) {
     if (behavior.type === "fade") return behavior.from ?? 0;
     if (behavior.type === "pulse") return 1;
     if (behavior.type === "moveX" || behavior.type === "moveY") return behavior.from;
+    if (behavior.type === "path") return 0;
+    if (behavior.type === "rotate") return behavior.from ?? 0;
     if (behavior.type === "draw") return behavior.from ?? 0;
     return 0;
   }
   if (t > behavior.end) {
     if (behavior.type === "fade" || behavior.type === "draw") return behavior.to ?? 1;
     if (behavior.type === "pulse") return 1;
+    if (behavior.type === "drift") return behavior.amplitude ?? 30;
+    if (behavior.type === "rotate") return behavior.to ?? Math.PI * 2;
     if (behavior.type === "moveX" || behavior.type === "moveY") return behavior.to;
+    if (behavior.type === "path") return 1;
     return 0;
   }
   const phase = p * Math.PI * 2 * (behavior.frequency || 1);
   switch (behavior.type) {
     case "float": return Math.sin(phase) * (behavior.amplitude ?? 8);
-    case "drift": return (p - 0.5) * 2 * (behavior.amplitude ?? 30);
+    case "drift": return lerp(0, behavior.amplitude ?? 30, EASINGS.easeInOutCubic(p));
     case "pulse": return 1 + Math.sin(phase) * (behavior.amplitude ?? 0.05);
-    case "rotate": return p * (behavior.to ?? Math.PI * 2) + (behavior.from ?? 0);
+    case "rotate": return lerp(behavior.from ?? 0, behavior.to ?? Math.PI * 2, EASINGS[behavior.easing || "easeInOutCubic"](p));
     case "fade": return lerp(behavior.from ?? 0, behavior.to ?? 1, EASINGS.easeInOutCubic(p));
     case "moveX":
     case "moveY": return lerp(behavior.from, behavior.to, EASINGS[behavior.easing || "easeInOutCubic"](p));
     case "draw": return lerp(behavior.from ?? 0, behavior.to ?? 1, EASINGS[behavior.easing || "easeInOutCubic"](p));
+    case "path": return EASINGS[behavior.easing || "easeInOutCubic"](p);
     default: throw new Error(`Unsupported animation behavior: ${behavior.type}`);
   }
+}
+
+export function getDepthTransform(depth, camera, parallaxMultiplier = 1) {
+  const normalizedDepth = clamp01(Number.isFinite(depth) ? depth : 0.5);
+  const parallax = 0.35 + normalizedDepth * 0.9;
+  const zoomDelta = (Number.isFinite(camera?.zoom) ? camera.zoom : 1) - 1;
+  return {
+    x: (Number(camera?.x) || 0) * (1 - parallax) * parallaxMultiplier,
+    y: (Number(camera?.y) || 0) * (1 - parallax) * parallaxMultiplier,
+    scale: 1 + zoomDelta * (normalizedDepth - 0.5) * 0.7,
+  };
+}
+function pointOnPath(points, progress) {
+  const lengths = [];
+  let total = 0;
+  for (let i = 1; i < points.length; i++) {
+    const length = Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);
+    lengths.push(length);
+    total += length;
+  }
+  let remaining = clamp01(progress) * total;
+  for (let i = 0; i < lengths.length; i++) {
+    const length = lengths[i];
+    if (remaining <= length || i === lengths.length - 1) {
+      const amount = length > 0 ? clamp01(remaining / length) : 0;
+      const a = points[i], b = points[i + 1];
+      return { x: lerp(a[0], b[0], amount), y: lerp(a[1], b[1], amount), angle: Math.atan2(b[1] - a[1], b[0] - a[0]) };
+    }
+    remaining -= length;
+  }
+  return { x: points.at(-1)[0], y: points.at(-1)[1], angle: 0 };
 }
 
 function drawLayer(ctx, image, layer) {
@@ -276,11 +320,18 @@ export function createSceneRenderer(stage, spec, { assetBase = "./", onReady = (
           else if (behavior.type === "moveX") x += v - item.x;
           else if (behavior.type === "moveY") y += v - item.y;
           else if (behavior.type === "draw") reveal *= v;
+          else if (behavior.type === "path") {
+            const point = pointOnPath(behavior.points, v);
+            x = item.x + point.x;
+            y = item.y + point.y;
+            if (behavior.orient === true) rotation += point.angle;
+          }
         }
-        const parallax = 0.35 + item.depth * 0.9;
+        const depthTransform = getDepthTransform(item.depth, cam, item.parallax ?? 1);
+        scale *= depthTransform.scale;
         ctx.save();
         ctx.globalAlpha *= clamp01(opacity);
-        ctx.translate(x + cam.x * (1 - parallax), y + cam.y * (1 - parallax));
+        ctx.translate(x + depthTransform.x, y + depthTransform.y);
         ctx.rotate(rotation);
         ctx.scale(scale, scale);
         if (item.kind === "image") drawLayer(ctx, image, item);

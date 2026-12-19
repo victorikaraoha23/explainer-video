@@ -110,40 +110,6 @@
       ]
     },
     {
-      "id": "shopper",
-      "type": "circle",
-      "x": 230,
-      "y": 1530,
-      "depth": 0.98,
-      "radius": 34,
-      "fill": "#272849",
-      "behavior": [
-        {
-          "type": "moveX",
-          "start": 0.35,
-          "end": 4.8,
-          "from": -310,
-          "to": 300,
-          "easing": "easeInOutCubic"
-        },
-        {
-          "type": "moveY",
-          "start": 0.35,
-          "end": 4.8,
-          "from": 510,
-          "to": -510,
-          "easing": "easeInOutCubic"
-        },
-        {
-          "type": "pulse",
-          "start": 0,
-          "end": 10,
-          "amplitude": 0.04,
-          "frequency": 0.8
-        }
-      ]
-    },
-    {
       "id": "route-stop-1",
       "type": "circle",
       "x": 230,
@@ -217,6 +183,627 @@
       "weight": 800,
       "align": "center",
       "maxWidth": 180
+    },
+    {
+      "id": "shopper-shadow",
+      "type": "circle",
+      "x": 540,
+      "y": 1055,
+      "depth": 0.965,
+      "fill": "#292521",
+      "opacity": 0.22,
+      "behavior": [
+        {
+          "type": "path",
+          "start": 0.35,
+          "end": 8.8,
+          "easing": "easeInOutCubic",
+          "points": [
+            [
+              -310,
+              510
+            ],
+            [
+              -310,
+              260
+            ],
+            [
+              300,
+              260
+            ],
+            [
+              300,
+              0
+            ],
+            [
+              -300,
+              0
+            ],
+            [
+              -300,
+              -260
+            ],
+            [
+              300,
+              -260
+            ],
+            [
+              300,
+              -510
+            ]
+          ]
+        }
+      ],
+      "radius": 38
+    },
+    {
+      "id": "shopper-body",
+      "type": "rect",
+      "x": 540,
+      "y": 1020,
+      "depth": 0.985,
+      "width": 54,
+      "height": 92,
+      "fill": "#D76343",
+      "radius": 18,
+      "stroke": "#292521",
+      "lineWidth": 4,
+      "behavior": [
+        {
+          "type": "path",
+          "start": 0.35,
+          "end": 8.8,
+          "easing": "easeInOutCubic",
+          "points": [
+            [
+              -310,
+              510
+            ],
+            [
+              -310,
+              260
+            ],
+            [
+              300,
+              260
+            ],
+            [
+              300,
+              0
+            ],
+            [
+              -300,
+              0
+            ],
+            [
+              -300,
+              -260
+            ],
+            [
+              300,
+              -260
+            ],
+            [
+              300,
+              -510
+            ]
+          ]
+        },
+        {
+          "type": "pulse",
+          "start": 0.35,
+          "end": 8.8,
+          "amplitude": 0.025,
+          "frequency": 1.1
+        }
+      ]
+    },
+    {
+      "id": "shopper-head",
+      "type": "circle",
+      "x": 540,
+      "y": 958,
+      "depth": 0.99,
+      "radius": 30,
+      "fill": "#E9B98E",
+      "stroke": "#292521",
+      "lineWidth": 4,
+      "behavior": [
+        {
+          "type": "path",
+          "start": 0.35,
+          "end": 8.8,
+          "easing": "easeInOutCubic",
+          "points": [
+            [
+              -310,
+              510
+            ],
+            [
+              -310,
+              260
+            ],
+            [
+              300,
+              260
+            ],
+            [
+              300,
+              0
+            ],
+            [
+              -300,
+              0
+            ],
+            [
+              -300,
+              -260
+            ],
+            [
+              300,
+              -260
+            ],
+            [
+              300,
+              -510
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shopper-hair",
+      "type": "rect",
+      "x": 540,
+      "y": 938,
+      "depth": 0.995,
+      "width": 54,
+      "height": 20,
+      "fill": "#292521",
+      "radius": 10,
+      "behavior": [
+        {
+          "type": "path",
+          "start": 0.35,
+          "end": 8.8,
+          "easing": "easeInOutCubic",
+          "points": [
+            [
+              -310,
+              510
+            ],
+            [
+              -310,
+              260
+            ],
+            [
+              300,
+              260
+            ],
+            [
+              300,
+              0
+            ],
+            [
+              -300,
+              0
+            ],
+            [
+              -300,
+              -260
+            ],
+            [
+              300,
+              -260
+            ],
+            [
+              300,
+              -510
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shopper-leg-left",
+      "type": "line",
+      "x": 525,
+      "y": 1064,
+      "depth": 0.99,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -10,
+          42
+        ]
+      ],
+      "stroke": "#292521",
+      "lineWidth": 10,
+      "behavior": [
+        {
+          "type": "path",
+          "start": 0.35,
+          "end": 8.8,
+          "easing": "easeInOutCubic",
+          "points": [
+            [
+              -310,
+              510
+            ],
+            [
+              -310,
+              260
+            ],
+            [
+              300,
+              260
+            ],
+            [
+              300,
+              0
+            ],
+            [
+              -300,
+              0
+            ],
+            [
+              -300,
+              -260
+            ],
+            [
+              300,
+              -260
+            ],
+            [
+              300,
+              -510
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shopper-leg-right",
+      "type": "line",
+      "x": 555,
+      "y": 1064,
+      "depth": 0.99,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          10,
+          42
+        ]
+      ],
+      "stroke": "#292521",
+      "lineWidth": 10,
+      "behavior": [
+        {
+          "type": "path",
+          "start": 0.35,
+          "end": 8.8,
+          "easing": "easeInOutCubic",
+          "points": [
+            [
+              -310,
+              510
+            ],
+            [
+              -310,
+              260
+            ],
+            [
+              300,
+              260
+            ],
+            [
+              300,
+              0
+            ],
+            [
+              -300,
+              0
+            ],
+            [
+              -300,
+              -260
+            ],
+            [
+              300,
+              -260
+            ],
+            [
+              300,
+              -510
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "shopper-arm",
+      "type": "line",
+      "x": 564,
+      "y": 1005,
+      "depth": 0.99,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          38,
+          20
+        ]
+      ],
+      "stroke": "#292521",
+      "lineWidth": 9,
+      "behavior": [
+        {
+          "type": "path",
+          "start": 0.35,
+          "end": 8.8,
+          "easing": "easeInOutCubic",
+          "points": [
+            [
+              -310,
+              510
+            ],
+            [
+              -310,
+              260
+            ],
+            [
+              300,
+              260
+            ],
+            [
+              300,
+              0
+            ],
+            [
+              -300,
+              0
+            ],
+            [
+              -300,
+              -260
+            ],
+            [
+              300,
+              -260
+            ],
+            [
+              300,
+              -510
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cart-basket",
+      "type": "rect",
+      "x": 635,
+      "y": 1045,
+      "depth": 0.975,
+      "width": 94,
+      "height": 62,
+      "fill": "#86AEA2",
+      "stroke": "#292521",
+      "lineWidth": 5,
+      "radius": 8,
+      "behavior": [
+        {
+          "type": "path",
+          "start": 0.35,
+          "end": 8.8,
+          "easing": "easeInOutCubic",
+          "points": [
+            [
+              -310,
+              510
+            ],
+            [
+              -310,
+              260
+            ],
+            [
+              300,
+              260
+            ],
+            [
+              300,
+              0
+            ],
+            [
+              -300,
+              0
+            ],
+            [
+              -300,
+              -260
+            ],
+            [
+              300,
+              -260
+            ],
+            [
+              300,
+              -510
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cart-handle",
+      "type": "line",
+      "x": 584,
+      "y": 1017,
+      "depth": 0.98,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          34,
+          0
+        ]
+      ],
+      "stroke": "#292521",
+      "lineWidth": 7,
+      "behavior": [
+        {
+          "type": "path",
+          "start": 0.35,
+          "end": 8.8,
+          "easing": "easeInOutCubic",
+          "points": [
+            [
+              -310,
+              510
+            ],
+            [
+              -310,
+              260
+            ],
+            [
+              300,
+              260
+            ],
+            [
+              300,
+              0
+            ],
+            [
+              -300,
+              0
+            ],
+            [
+              -300,
+              -260
+            ],
+            [
+              300,
+              -260
+            ],
+            [
+              300,
+              -510
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cart-wheel-left",
+      "type": "circle",
+      "x": 610,
+      "y": 1090,
+      "depth": 0.99,
+      "radius": 10,
+      "fill": "#292521",
+      "behavior": [
+        {
+          "type": "path",
+          "start": 0.35,
+          "end": 8.8,
+          "easing": "easeInOutCubic",
+          "points": [
+            [
+              -310,
+              510
+            ],
+            [
+              -310,
+              260
+            ],
+            [
+              300,
+              260
+            ],
+            [
+              300,
+              0
+            ],
+            [
+              -300,
+              0
+            ],
+            [
+              -300,
+              -260
+            ],
+            [
+              300,
+              -260
+            ],
+            [
+              300,
+              -510
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cart-wheel-right",
+      "type": "circle",
+      "x": 674,
+      "y": 1090,
+      "depth": 0.99,
+      "radius": 10,
+      "fill": "#292521",
+      "behavior": [
+        {
+          "type": "path",
+          "start": 0.35,
+          "end": 8.8,
+          "easing": "easeInOutCubic",
+          "points": [
+            [
+              -310,
+              510
+            ],
+            [
+              -310,
+              260
+            ],
+            [
+              300,
+              260
+            ],
+            [
+              300,
+              0
+            ],
+            [
+              -300,
+              0
+            ],
+            [
+              -300,
+              -260
+            ],
+            [
+              300,
+              -260
+            ],
+            [
+              300,
+              -510
+            ]
+          ]
+        }
+      ]
     }
   ],
   "layers": [
@@ -236,6 +823,28 @@
           "end": 10,
           "amplitude": 2,
           "frequency": 0.6
+        }
+      ],
+      "role": "environment"
+    },
+    {
+      "id": "foreground-shelf-endcaps",
+      "asset": "assets/visual/hidden-economics/supermarket-route-foreground.svg",
+      "x": 540,
+      "y": 960,
+      "width": 1080,
+      "height": 1920,
+      "depth": 0.94,
+      "parallax": 1.65,
+      "fit": "stretch",
+      "role": "bg_near",
+      "behavior": [
+        {
+          "type": "float",
+          "start": 0,
+          "end": 10,
+          "amplitude": 0.8,
+          "frequency": 0.35
         }
       ]
     }

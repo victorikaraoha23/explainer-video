@@ -1,71 +1,71 @@
-# Technical Architecture (`ARCHITECTURE.md`)
+# Technical Architecture
 
-`explainer-video` renders deterministic, broadcast-ready 1080p MP4 explainer videos and 60fps interactive web previews directly from pure code (`HTML5 + HiDPI Canvas + SVG + Three.js`), with **$0 image/video generation API costs**.
+This repository is a single-style, deterministic animation production system for **Storybook Paper-Cut explainers**. It is not a multi-style template gallery.
+
+## Production architecture
 
 ```text
-Script / Topic / Audio
-   │
-   ├──► 1. Scene HTML (`window.seekTo(t)` via `ExplainerStage`)
-   │       ├─ Dual-aspect layout (`16:9` 1920×1080 & `9:16` 1080×1920)
-   │       ├─ Virtual camera (`pan`, `zoom`, `rotate`, `shake`)
-   │       └─ Automatic screen-space text registry (`__EXPLAINER_READCHECK__`)
-   │
-   ├──► 2. Visual QA Gate (`core/render/readcheck.mjs`)
-   │       ├─ Frame boundary check & pairwise text collision IoU
-   │       └─ Pixel luminance & frame-to-frame motion delta verification
-   │
-   ├──► 3. Audio & Speech Pipeline (`core/audio/`)
-   │       ├─ `tts_align.py`: Neural `edge-tts` + word boundaries (`.srt` + `captions.json`) + offline fallback
-   │       ├─ `synth_audio.py`: 14 procedural Foley SFX + 6 ambient BGM beds (48kHz stereo NumPy/SciPy)
-   │       └─ `mix_master.py`: Sidechain voice ducking (-9 dB) + FFmpeg EBU R128 (`-14 LUFS`)
-   │
-   └──► 4. Deterministic Frame Capture (`core/render/render-video.mjs`)
-           └─ Headless Chrome (`playwright-core`) `seekTo(i / fps)` ──► FFmpeg H.264 MP4 + Animated WebP + Poster
+Research + claim ledger
+       ↓
+Narration script
+       ↓
+Timed narration / caption alignment
+       ↓
+Beat sheet
+       ↓
+Director shot specifications
+       ↓
+Asset manifest + selective image generation
+       ↓
+Storyboard / animatic review gate
+       ↓
+Deterministic Canvas 2D / layered 2.5D animation
+       ↓
+Gemini narration + aligned captions + Foley / BGM
+       ↓
+FFmpeg mastering and MP4 render
+       ↓
+Automated QA + human visual review
+       ↓
+Approved video artifact
 ```
 
----
+The pre-production artifacts are first-class inputs. The renderer must execute the approved shot plan; it must not invent compositions or narrative structure.
 
-## Deterministic Time Contract
+## Visual implementation
 
-Every explainer scene or style demo is a standard ES-module HTML document using `ExplainerStage`:
+- Primary renderer: native Canvas 2D paper-cut artwork and articulated character/prop rigs.
+- Depth: layered foreground, midground, and background planes with controlled parallax.
+- Motion: deterministic time-based functions, Bézier paths, easing, anticipation, follow-through, and settled holds.
+- Generated images: optional isolated reusable assets/layers only. Never use generated full-frame images as a replacement for animated scenes.
+- Existing reference implementation: `styles/teded-editorial-cutout/`.
+- Main production pilot: `pilots/hidden-economics/`.
 
-```js
-import { ExplainerStage } from "/core/runtime/stage.js";
+## Existing infrastructure
 
-const stage = new ExplainerStage({
-  id: "my-explainer",
-  title: "How Vector Databases Work",
-  duration: 15,
-  fps: 30,
-  bgm: "bento_warm",
-  narration: "Optional narration script for automatic TTS and subtitle alignment.",
-  chapters: [{ title: "01 · Embeddings", start: 0, end: 5 }],
-  captions: [{ start: 0.2, end: 4.8, text: "Every sentence becomes a point in high-dimensional space." }],
-  events: [{ t: 0.3, sfx: "whoosh" }, { t: 2.1, sfx: "pop" }],
-});
+Preserve the current production path unless a measured problem requires change:
+- GitHub Actions orchestrates the pilot workflow and tests.
+- Cloudflare Worker `animation-image-generator` provides authenticated image generation and R2 asset storage.
+- Gemini handles narration/TTS where configured.
+- Caption alignment and audio mastering remain in `core/audio/`.
+- FFmpeg produces the final H.264 MP4 and audio master.
 
-stage.start((t, st) => {
-  // Draw pure function of `t` (in seconds). Never use Math.random() or Date.now()!
-});
-```
+Do not move rendering infrastructure or introduce new hosting services as part of a directing/documentation change.
 
-### Why `render(t)` Beats Real-Time Screen Recording
-Real-time screen recording drops frames whenever CPU/GPU load spikes and drifts out of sync with voiceovers. By stepping `window.seekTo(frame / fps)` deterministically in headless Chrome, even heavy 3D Three.js or 500-particle simulations render at a **rock-solid, tear-free 30fps or 60fps** regardless of machine load.
+## Deterministic time contract
 
----
+Every animated state must be a pure function of the requested time. Avoid `Date.now()`, unseeded `Math.random()`, network calls during frame rendering, and state that depends on the order frames are requested. Use seeded randomness for stable texture and variation.
 
-## Core CLI Commands
+A frame requested at time `t` must be visually identical whether the renderer reached it sequentially or sought directly.
 
-```bash
-# 1. Start local live preview server (with interactive scrub bar & 16:9 <-> 9:16 switcher)
-npm run serve
+## Quality gates
 
-# 2. Run automated dual-aspect Readcheck QA on a style or custom HTML
-node core/render/readcheck.mjs vox-halftone --aspect both
+1. Script and factual evidence approved.
+2. Narration timed and captions aligned.
+3. Shot list and asset manifest complete.
+4. Storyboard/animatic visually reviewed.
+5. Automated scene/readability/runtime tests pass.
+6. Final contact sheet and full video manually reviewed.
+7. Final audio/video contract passes.
 
-# 3. Build a complete voiced, Foley-scored, -14 LUFS MP4 + WebP preview in one command
-node core/build-film.mjs vox-halftone --out out/vox-demo.mp4 --webp out/vox.webp --poster out/vox-poster.webp
-
-# 4. Run the full repository test & QA suite
-npm test
-```
+A passing test suite verifies technical correctness, not editorial quality. Visual review is mandatory.

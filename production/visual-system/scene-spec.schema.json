@@ -137,7 +137,7 @@
         },
         "asset": {
           "type": "string",
-          "pattern": "^[a-zA-Z0-9._/-]+\\.(png|jpe?g)$"
+          "pattern": "^[a-zA-Z0-9._/-]+\\\\.(png|jpe?g|webp|svg)$"
         },
         "x": {
           "type": "number"
@@ -175,6 +175,23 @@
           "items": {
             "$ref": "#/$defs/behavior"
           }
+        },
+        "role": {
+          "enum": [
+            "bg_far",
+            "bg_mid",
+            "bg_near",
+            "subject",
+            "prop",
+            "fx",
+            "shadow",
+            "environment"
+          ]
+        },
+        "parallax": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2
         }
       }
     },
@@ -193,7 +210,11 @@
             "drift",
             "pulse",
             "rotate",
-            "fade"
+            "fade",
+            "moveX",
+            "moveY",
+            "draw",
+            "path"
           ]
         },
         "start": {
@@ -216,8 +237,48 @@
         },
         "to": {
           "type": "number"
+        },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 32,
+          "items": {
+            "type": "array",
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "orient": {
+          "type": "boolean"
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "path"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "points"
+            ]
+          }
+        }
+      ]
     },
     "graphicBase": {
       "type": "object",
@@ -338,6 +399,11 @@
               "type": "number",
               "minimum": 40,
               "maximum": 1000
+            },
+            "parallax": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
             }
           }
         }
@@ -418,6 +484,11 @@
               "type": "number",
               "minimum": 0,
               "maximum": 100
+            },
+            "parallax": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
             }
           }
         }
@@ -487,6 +558,11 @@
               "type": "number",
               "minimum": 1,
               "maximum": 32
+            },
+            "parallax": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
             }
           }
         }
@@ -565,6 +641,11 @@
               "type": "number",
               "minimum": 1,
               "maximum": 32
+            },
+            "parallax": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
             }
           }
         }
@@ -647,6 +728,11 @@
               "type": "number",
               "minimum": 1,
               "maximum": 32
+            },
+            "parallax": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
             }
           }
         }

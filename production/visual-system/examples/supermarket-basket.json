@@ -1,0 +1,122 @@
+{
+  "schemaVersion": 1,
+  "id": "supermarket-basket",
+  "styleId": "vikara-economics-editorial",
+  "aspect": "9:16",
+  "duration": 10,
+  "background": "#F4EBDD",
+  "camera": {
+    "from": {
+      "x": 0,
+      "y": 0,
+      "zoom": 1.03
+    },
+    "to": {
+      "x": 0,
+      "y": -8,
+      "zoom": 1
+    },
+    "easing": "easeInOutCubic"
+  },
+  "graphics": [
+    {
+      "id": "eyebrow",
+      "type": "text",
+      "text": "THE BUSINESS INCENTIVE  /  03",
+      "x": 540,
+      "y": 180,
+      "depth": 0.9,
+      "size": 24,
+      "color": "#4E8981",
+      "weight": 700,
+      "align": "center",
+      "maxWidth": 930
+    },
+    {
+      "id": "headline",
+      "type": "text",
+      "text": "MORE AISLES.",
+      "x": 540,
+      "y": 300,
+      "depth": 0.9,
+      "size": 76,
+      "color": "#292521",
+      "weight": 800,
+      "align": "center",
+      "maxWidth": 930
+    },
+    {
+      "id": "headline-second",
+      "type": "text",
+      "text": "MORE CHANCES TO BUY.",
+      "x": 540,
+      "y": 390,
+      "depth": 0.9,
+      "size": 54,
+      "color": "#D76343",
+      "weight": 800,
+      "align": "center",
+      "maxWidth": 930
+    },
+    {
+      "id": "reveal",
+      "type": "text",
+      "text": "THE STORE IS SELLING YOUR ATTENTION.",
+      "x": 540,
+      "y": 1370,
+      "depth": 0.9,
+      "size": 40,
+      "color": "#292521",
+      "weight": 800,
+      "align": "center",
+      "maxWidth": 920
+    },
+    {
+      "id": "payoff",
+      "type": "text",
+      "text": "Not just the groceries.",
+      "x": 540,
+      "y": 1460,
+      "depth": 0.9,
+      "size": 34,
+      "color": "#4E8981",
+      "weight": 600,
+      "align": "center",
+      "maxWidth": 930
+    },
+    {
+      "id": "closing",
+      "type": "text",
+      "text": "A QUICK TRIP BECOMES A BIGGER BASKET.",
+      "x": 540,
+      "y": 1590,
+      "depth": 0.9,
+      "size": 27,
+      "color": "#D76343",
+      "weight": 800,
+      "align": "center",
+      "maxWidth": 920
+    }
+  ],
+  "layers": [
+    {
+      "id": "illustrated-environment",
+      "asset": "assets/visual/hidden-economics/03-shopping-basket.jpg",
+      "x": 540,
+      "y": 960,
+      "width": 1080,
+      "height": 1920,
+      "depth": 0.08,
+      "fit": "cover",
+      "behavior": [
+        {
+          "type": "pulse",
+          "start": 0,
+          "end": 10,
+          "amplitude": 0.008,
+          "frequency": 0.5
+        }
+      ]
+    }
+  ]
+}

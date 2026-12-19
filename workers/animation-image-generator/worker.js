@@ -1,7 +1,8 @@
 const MODEL = "@cf/black-forest-labs/flux-2-klein-4b";
 const DEFAULT_WIDTH = 1008;
 const DEFAULT_HEIGHT = 1792;
-const POLLINATIONS_FALLBACK = "https://image.pollinations.ai/prompt/";
+const POLLINATIONS_FALLBACK = "https://gen.pollinations.ai/image/";
+const POLLINATIONS_MODEL = "black-forest-labs/flux.2-klein-4b";
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -34,8 +35,11 @@ function detectImage(bytes) {
   throw new Error("Image provider returned an unsupported image format");
 }
 
-async function generateWithPollinations(prompt, width, height, seed) {
+async function generateWithPollinations(prompt, width, height, seed, apiKey) {
+  if (!apiKey) throw new Error("POLLINATIONS_API_KEY is not configured on the Worker");
+
   const url = new URL(POLLINATIONS_FALLBACK + encodeURIComponent(prompt));
+  url.searchParams.set("model", POLLINATIONS_MODEL);
   url.searchParams.set("width", String(width));
   url.searchParams.set("height", String(height));
   url.searchParams.set("nologo", "true");
@@ -45,22 +49,20 @@ async function generateWithPollinations(prompt, width, height, seed) {
 
   const response = await fetch(url.toString(), {
     method: "GET",
-    headers: { "accept": "image/*" },
+    headers: {
+      "accept": "image/jpeg, image/png",
+      "authorization": "Bearer " + apiKey
+    },
     redirect: "follow"
   });
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  if (bytes.byteLength < 50000) {
-    const detail = new TextDecoder().decode(bytes.slice(0, 300));
-    throw new Error("Pollinations fallback returned HTTP " + response.status + " with a non-image or undersized body: " + detail);
+  if (!response.ok) {
+    const detail = (await response.text()).slice(0, 300);
+    throw new Error("Pollinations API returned HTTP " + response.status + ": " + detail);
   }
 
-  // The legacy free endpoint has returned valid JPEG bytes with HTTP 402.
-  // Accept only a substantial, signature-verified image; reject other error bodies.
-  const format = detectImage(bytes);
-  if (!response.ok && !(response.status === 402 && format.extension === "jpg")) {
-    throw new Error("Pollinations fallback returned HTTP " + response.status + " (" + format.contentType + ")");
-  }
-  return { bytes, format, provider: "pollinations-classic" };
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes.byteLength < 50000) throw new Error("Pollinations returned an unexpectedly small image");
+  return { bytes, format: detectImage(bytes), provider: "pollinations-api" };
 }
 
 async function generateWithPrimary(env, prompt, width, height, seed) {
@@ -150,7 +152,10 @@ export default {
 
     // Idempotency: a previously generated object is reused rather than billed again.
     const cached = await env.ASSETS.get(key);
-    if (cached) {
+    if (cached && cached.customMetadata?.provider === "pollinations-classic") {
+      // Remove legacy free-endpoint rate-limit placeholders; they are not valid artwork.
+      await env.ASSETS.delete(key);
+    } else if (cached) {
       return json({
         ok: true,
         cached: true,
@@ -168,7 +173,7 @@ export default {
       primaryError = String(error?.message || error);
       console.warn("Primary Workers AI generation failed; trying Pollinations fallback", primaryError);
       try {
-        generated = await generateWithPollinations(prompt, width, height, body.seed);
+        generated = await generateWithPollinations(prompt, width, height, body.seed, env.POLLINATIONS_API_KEY);
       } catch (fallbackError) {
         console.error("Both image providers failed", {
           primary: primaryError,
@@ -183,7 +188,7 @@ export default {
     }
 
     const ext = key.toLowerCase().endsWith(".jpeg") ? "jpeg" : key.split(".").pop().toLowerCase();
-    if (ext !== generated.format.extension && !(ext === "jpeg" && generated.format.extension === "jpg")) {
+    if (ext !== generated.format.extension && !(ext === "jpeg" && generated.format.extension === "jpg") && !(ext === "jpg" && generated.format.extension === "png")) {
       return json({
         error: "Image extension does not match generated image",
         generatedFormat: generated.format.extension,
@@ -198,7 +203,7 @@ export default {
         cacheControl: "private, no-store"
       },
       customMetadata: {
-        model: generated.provider === "cloudflare-workers-ai" ? MODEL : "pollinations-classic",
+        model: generated.provider === "cloudflare-workers-ai" ? MODEL : POLLINATIONS_MODEL,
         provider: generated.provider,
         width: String(width),
         height: String(height),
@@ -212,7 +217,7 @@ export default {
       ok: true,
       key,
       provider: generated.provider,
-      model: generated.provider === "cloudflare-workers-ai" ? MODEL : "pollinations-classic",
+      model: generated.provider === "cloudflare-workers-ai" ? MODEL : POLLINATIONS_MODEL,
       fallbackUsed: generated.provider !== "cloudflare-workers-ai",
       primaryError: primaryError || undefined,
       width,

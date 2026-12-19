@@ -196,7 +196,7 @@ function drawShopper(ctx, x, y, s, walk, reach = 0, turn = 0) {
     path(ctx, "M-20-38Q0-48 20-38L9-6L-8-6Z", "#E7D8BD", null);
     // Neck and head.
     path(ctx, "M-9-53L-8-66L10-66L12-51", COLORS.skin, COLORS.ink, 1.5);
-    at(0, -80, 1, turn, () => {
+    at(ctx, 0, -80, 1, turn, () => {
       path(ctx, "M-26-7Q-36-28-24-47Q-14-65 8-59Q34-55 31-29L26-4Q14 11-9 5Z", COLORS.skin, COLORS.ink, 2);
       path(ctx, "M-27-32Q-37-63-8-71Q25-78 34-48L25-40Q11-57-9-48Q-19-42-27-32Z", "#47332F", COLORS.ink, 1.6);
       ellipse(ctx, 9, -28, 2.5, 3.8, COLORS.ink);
@@ -204,11 +204,11 @@ function drawShopper(ctx, x, y, s, walk, reach = 0, turn = 0) {
       ellipse(ctx, 27, -18, 5, 8, COLORS.skin, COLORS.ink, 1.1);
     });
     // One arm swings; the other reaches toward the shelf when prompted.
-    at(-27, -28, 1, -.18 - reach * .85 + step * .06, () => {
+    at(ctx, -27, -28, 1, -.18 - reach * .85 + step * .06, () => {
       line(ctx, "M0 0Q-10 26 -6 48", COLORS.skin, 8);
       ellipse(ctx, -6, 50, 6, 8, COLORS.skin, COLORS.ink, 1.3);
     });
-    at(27, -28, 1, .2 + reach * .6, () => {
+    at(ctx, 27, -28, 1, .2 + reach * .6, () => {
       line(ctx, `M0 0Q${reach ? 17 : 8} 18 ${reach ? 37 : 15} ${reach ? -12 : 48}`, COLORS.skin, 8);
       ellipse(ctx, reach ? 37 : 15, reach ? -12 : 48, 6, 8, COLORS.skin, COLORS.ink, 1.3);
     });
@@ -275,7 +275,7 @@ function drawDisplay(ctx, x, y, s, t) {
     path(ctx, "M-84 0Q-80-12-69-12L69-12Q83-12 84 0L73 109L-72 109Z", "#B56A55", COLORS.ink, 2.2);
     path(ctx, "M-94-3L0-39L95-3L82 10L0-19L-83 10Z", "#D88D69", COLORS.ink, 2);
     for (let i = 0; i < 5; i++) {
-      at(-48 + i*24, 48 + (i%2)*7, .75, (i-2)*.025, () => drawProduct(ctx, 0, 0, i, 1, 40+i));
+      at(ctx, -48 + i*24, 48 + (i%2)*7, .75, (i-2)*.025, () => drawProduct(ctx, 0, 0, i, 1, 40+i));
     }
     const glint = .35 + .25 * Math.sin(t*2.1);
     line(ctx, "M-63 21Q0 8 61 21", `rgba(255,245,216,${glint})`, 2.5);
@@ -306,17 +306,16 @@ function sceneThree(stage, ctx, t, W, H, P) {
   }
   // A hand-sized impulse item lifts briefly, then settles beside the milk.
   const lift = ease(2.2, 3.8, t) * (1 - ease(4.6, 5.8, t));
-  at(W*.72, H*.64 - lift*H*.045, 1, -.16*lift, () => drawProduct(ctx, 0, 0, 2, P ? .76 : .65, 72));
+  at(ctx, W*.72, H*.64 - lift*H*.045, 1, -.16*lift, () => drawProduct(ctx, 0, 0, 2, P ? .76 : .65, 72));
   ctx.save(); ctx.globalAlpha = reveal;
   line(ctx, `M${W*.63} ${H*.57}Q${W*.72} ${H*.49} ${W*.81} ${H*.56}`, "#F7E7C7", 2);
   ctx.restore();
 }
 
 function drawScene(stage, time) {
-  const ctx = stage.ctx, W = stage.W / 1.6, H = stage.H / 1.6;
+  const ctx = stage.ctx, W = stage.W, H = stage.H;
   const P = stage.isPortrait;
   ctx.save();
-  ctx.scale(1.6, 1.6);
   ctx.clearRect(0, 0, W, H);
   const scene = time < 8 ? 0 : time < 19 ? 1 : 2;
   const local = scene === 0 ? time : scene === 1 ? time - 8 : time - 19;
@@ -325,9 +324,8 @@ function drawScene(stage, time) {
     : scene === 1 ? 1.015 + .012 * Math.sin(Math.PI * ease(0, 11, local))
     : 1 + .012 * ease(0, 8, local);
   const cameraX = scene === 1 ? (ease(0, 11, local) - .5) * W * .035 : 0;
-  stage.useCamera({ zoom, x: cameraX * 1.6, t: time }, () => {
+  stage.useCamera({ zoom, x: cameraX, t: time }, () => {
     ctx.save();
-    ctx.scale(1.6, 1.6);
     ctx.clearRect(0, 0, W, H);
     // The paper-cut scene is drawn on its own deterministic canvas pass.
     if (scene === 0) sceneOne(stage, ctx, local, W, H, P);

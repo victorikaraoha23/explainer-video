@@ -116,6 +116,8 @@ stage.start((t,st)=>{
   c.globalAlpha=.055;
   const rng=createRng(443);for(let i=0;i<500;i++){const x=rng()*W,y=rng()*H;c.fillStyle=i%2?'#fff':'#352d25';c.fillRect(x,y,1.2,1.2);}
   c.restore();
+  // Captions render in native 1080x1920 coordinates, outside the scene scale.
+  st.drawCaptions(t, st.meta.captions, {accent:C.gold, size:44, y:st.safe.bottom-92, bg:"rgba(25,39,35,0.92)"});
 });
 </script>
 </body>

@@ -75,11 +75,13 @@ function drawScene(t,st){
     for(let i=0;i<7;i++){c.beginPath();c.moveTo(275+i*20,760);c.bezierCurveTo(260+i*19,600,290+i*17,490,275+i*20,365);c.strokeStyle=i%2?'#6FAFC0':'#A7D4D0';c.lineWidth=7;c.stroke();}
     for(let i=0;i<14;i++){const p=(u*.9+i/14)%1;particle(275+(i%7)*20+Math.sin(i)*4,lerp(750,365,p),7,.9);}
     tree(340,335,.42);
-    text(st,'UPWARD. THROUGH THE TRUNK.',W/2,120,31,C.deep);\n    callout(st,'XYLEM · WATER-CARRYING TISSUE',W/2,690,405,535);
+    text(st,'UPWARD. THROUGH THE TRUNK.',W/2,120,31,C.deep);
+    callout(st,'XYLEM · WATER-CARRYING TISSUE',W/2,690,405,535);
   }
   if(scene===3){
     bg('#BBD6C8','#E5E0C9');leafMacro(t);
-    text(st,'THOUSANDS OF TINY DOORS',W/2,130,30,C.deep);\n    callout(st,'STOMATA · MICROSCOPIC OPENINGS',W/2,850,350,650);
+    text(st,'THOUSANDS OF TINY DOORS',W/2,130,30,C.deep);
+    callout(st,'STOMATA · MICROSCOPIC OPENINGS',W/2,850,350,650);
     // Two guard cells frame the pore; vapour escapes in rising ribbons.
     for(let i=0;i<6;i++){const x=190+i*58,y=650+Math.sin(i*2)*20;ellipse(x-12,y,17,34,'#A9C58B',C.ink,2);ellipse(x+12,y,17,34,'#A9C58B',C.ink,2);rr(x-4,y-19,8,38,4,'#395B4A',null);for(let j=0;j<4;j++){const p=(u*.9+j/4+i*.07)%1;particle(x+Math.sin(p*5+i)*9,y-70-p*150,5,.8);}}
   }

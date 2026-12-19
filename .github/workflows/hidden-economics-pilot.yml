@@ -117,6 +117,7 @@ jobs:
                               f"Image generation failed for {item['file']}: HTTP {status}: {body[:500]}"
                           )
                       generation_result = json.loads(body)
+                      print(f"Image provider for {item['file']}: {generation_result.get('provider', 'unknown')}")
                       if generation_result.get("provider") == "pollinations-classic" and item is not prompts[-1]:
                           print("Pollinations free fallback rate limit: waiting 46 seconds before the next image.")
                           time.sleep(46)

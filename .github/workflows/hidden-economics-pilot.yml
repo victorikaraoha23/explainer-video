@@ -1,0 +1,193 @@
+name: Render Hidden Economics Pilot
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "core/runtime/scene-spec.js"
+      - "core/runtime/scene-sequence.js"
+      - "core/build-film.mjs"
+      - "core/render/**"
+      - "core/audio/**"
+      - "production/visual-system/**"
+      - "pilots/hidden-economics/**"
+      - ".github/workflows/hidden-economics-pilot.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: hidden-economics-pilot
+  cancel-in-progress: true
+
+jobs:
+  render:
+    name: Generate artwork and render 30-second vertical pilot
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install Node and Python dependencies
+        run: |
+          npm ci
+          python -m pip install --disable-pip-version-check numpy scipy pillow
+
+      - name: Install Chromium
+        run: |
+          ./node_modules/.bin/playwright-core install --with-deps chromium
+          CHROME_PATH="$(node --input-type=module -e 'import { chromium } from "playwright-core"; console.log(chromium.executablePath())')"
+          test -x "$CHROME_PATH"
+          echo "CHROME_PATH=$CHROME_PATH" >> "$GITHUB_ENV"
+
+      - name: Generate and retrieve original FLUX illustrations
+        env:
+          IMAGE_API_TOKEN: ${{ secrets.CLOUDFLARE_IMAGE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$IMAGE_API_TOKEN"
+          python - <<'PY'
+          import json
+          import os
+          import pathlib
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+
+          endpoint = "https://animation-image-generator.victorikaraoha23.workers.dev"
+          token = os.environ["IMAGE_API_TOKEN"]
+          prompts = json.loads(pathlib.Path("production/visual-system/assets/supermarket-pilot-prompts.json").read_text())
+          out_dir = pathlib.Path("assets/visual/hidden-economics")
+          out_dir.mkdir(parents=True, exist_ok=True)
+
+          for item in prompts:
+              key = urllib.parse.quote(item["key"], safe="/")
+              asset_url = endpoint + "/assets/" + key
+              headers = {"Authorization": "Bearer " + token}
+              image = None
+              content_type = ""
+
+              # Reuse the R2 asset when it already exists. Never spend image-generation
+              # neurons again just because a renderer or script changed.
+              try:
+                  with urllib.request.urlopen(urllib.request.Request(asset_url, headers=headers), timeout=180) as response:
+                      image = response.read()
+                      content_type = response.headers.get("Content-Type", "")
+                  print(f"Reusing cached R2 asset {item['file']}")
+              except urllib.error.HTTPError as error:
+                  if error.code != 404:
+                      raise
+
+              if image is None:
+                  payload = {key: item[key] for key in ("prompt", "key", "width", "height", "seed")}
+                  request = urllib.request.Request(
+                      endpoint + "/generate",
+                      data=json.dumps(payload).encode("utf-8"),
+                      headers={**headers, "Content-Type": "application/json"},
+                      method="POST",
+                  )
+                  with urllib.request.urlopen(request, timeout=300) as response:
+                      response.read()
+                      if response.status != 200:
+                          raise RuntimeError(f"Image generation failed for {item['file']}: HTTP {response.status}")
+                  with urllib.request.urlopen(urllib.request.Request(asset_url, headers=headers), timeout=180) as response:
+                      image = response.read()
+                      content_type = response.headers.get("Content-Type", "")
+                  print(f"Generated and retrieved {item['file']}")
+
+              if len(image) < 50000 or not image.startswith(b"\xff\xd8"):
+                  raise RuntimeError(f"Invalid or incomplete JPEG for {item['file']} ({len(image)} bytes, {content_type})")
+              destination = out_dir / item["file"]
+              destination.write_bytes(image)
+              print(f"Ready {item['file']}: {len(image)} bytes")
+          PY
+
+      - name: Run scene specification tests
+        run: |
+          node core/tests/scene-spec.test.mjs
+          node core/tests/scene-sequence.test.mjs
+
+      - name: Run portrait readcheck
+        run: |
+          mkdir -p artifacts
+          node core/render/readcheck.mjs pilots/hidden-economics --aspect 9:16 | tee artifacts/readcheck.json
+
+      - name: Render pilot with Gemini narration, captions and mastered audio
+        env:
+          TTS_PROVIDER: gemini
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TTS_MODEL: gemini-3.8-flash-tts
+          GEMINI_TTS_VOICE: Kore
+        run: |
+          set -euo pipefail
+          test -n "$GEMINI_API_KEY"
+          node core/build-film.mjs pilots/hidden-economics \
+            --aspect 9:16 --fps 30 \
+            --out artifacts/why-supermarkets-want-you-to-get-lost.mp4 \
+            --webp artifacts/why-supermarkets-preview.webp \
+            --poster artifacts/why-supermarkets-poster.webp
+
+      - name: Verify video contract and capture review frames
+        run: |
+          set -euo pipefail
+          ffprobe -v error -show_streams -show_format -of json \
+            artifacts/why-supermarkets-want-you-to-get-lost.mp4 > artifacts/probe.json
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const probe = JSON.parse(fs.readFileSync("artifacts/probe.json", "utf8"));
+          const video = probe.streams.find((stream) => stream.codec_type === "video");
+          const audio = probe.streams.find((stream) => stream.codec_type === "audio");
+          const duration = Number(probe.format.duration);
+          if (!video || video.width !== 1080 || video.height !== 1920) throw new Error("Expected 1080x1920 video");
+          if (video.r_frame_rate !== "30/1") throw new Error("Expected 30 FPS");
+          if (!audio) throw new Error("Gemini narration/audio stream is missing");
+          if (duration < 29.8 || duration > 30.2) throw new Error("Expected 30 seconds, got " + duration);
+          console.log({width: video.width, height: video.height, fps: video.r_frame_rate, duration, audioCodec: audio.codec_name});
+          NODE
+          for point in 4 14 24; do
+            ffmpeg -hide_banner -loglevel error -ss "$point" -i artifacts/why-supermarkets-want-you-to-get-lost.mp4 \
+              -frames:v 1 "artifacts/review-${point}s.jpg" -y
+          done
+          python - <<'PY'
+          from PIL import Image
+          files = ["artifacts/review-4s.jpg", "artifacts/review-14s.jpg", "artifacts/review-24s.jpg"]
+          thumbs = []
+          for path in files:
+              image = Image.open(path).convert("RGB")
+              image.thumbnail((324, 576))
+              thumbs.append(image)
+          sheet = Image.new("RGB", (972, 576), "#F4EBDD")
+          for index, image in enumerate(thumbs):
+              sheet.paste(image, (index * 324, 0))
+          sheet.save("artifacts/contact-sheet.jpg", quality=92)
+          PY
+          test -s artifacts/why-supermarkets-want-you-to-get-lost.srt
+          test -s artifacts/why-supermarkets-poster.webp
+          test -s artifacts/contact-sheet.jpg
+
+      - name: Upload pilot for human review
+        uses: actions/upload-artifact@v4
+        with:
+          name: hidden-economics-supermarket-pilot
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 14

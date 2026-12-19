@@ -55,7 +55,7 @@ def prepare(args):
     output.mkdir(parents=True, exist_ok=True)
     manifest = []
 
-    regeneration_nonce = os.environ.get("GITHUB_RUN_ID") if args.force_regenerate else None
+    regeneration_nonce = os.environ.get("GITHUB_RUN_ID") if os.environ.get("FORCE_REGENERATE") == "true" else None
     for item in prompts:
         digest, identity = cache_identity(item, regeneration_nonce)
         cache_key = f"pilots/hidden-economics/cache/v{CACHE_SCHEMA}/{digest}.jpg"
@@ -122,5 +122,4 @@ if __name__ == "__main__":
     parser.add_argument("--output", required=True)
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--endpoint", required=True)
-    parser.add_argument("--force-regenerate", action="store_true", help="Create a fresh immutable cache version for this workflow run")
     prepare(parser.parse_args())

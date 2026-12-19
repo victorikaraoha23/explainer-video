@@ -276,7 +276,8 @@ export function createSceneRenderer(stage, spec, { assetBase = "./", onReady = (
           else if (behavior.type === "fade") opacity *= v;
           else if (behavior.type === "moveX") x += v - item.x;
           else if (behavior.type === "moveY") y += v - item.y;
-          else if (behavior.type === "draw") reveal *= v;\n          else if (behavior.type === "path") {\n            const point = pointOnPath(behavior.points, v);\n            x = item.x + point.x;\n            y = item.y + point.y;\n            if (behavior.orient === true) rotation += point.angle;\n          }
+          else if (behavior.type === "draw") reveal *= v;
+          else if (behavior.type === "path") {\n            const point = pointOnPath(behavior.points, v);\n            x = item.x + point.x;\n            y = item.y + point.y;\n            if (behavior.orient === true) rotation += point.angle;\n          }
         }
         const parallax = 0.35 + item.depth * 0.9;
         ctx.save();

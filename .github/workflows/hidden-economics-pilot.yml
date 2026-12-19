@@ -9,6 +9,8 @@ on:
       - "core/runtime/scene-spec.js"
       - "core/runtime/scene-sequence.js"
       - "core/tests/scene-spec.test.mjs"
+      - "core/tests/test_visual_asset_cache.py"
+      - "core/scripts/**"
       - "production/visual-system/scene-spec.schema.json"
       - "core/build-film.mjs"
       - "core/render/**"
@@ -17,6 +19,12 @@ on:
       - "pilots/hidden-economics/**"
       - ".github/workflows/hidden-economics-pilot.yml"
   workflow_dispatch:
+    inputs:
+      force_regenerate:
+        description: "Generate fresh immutable artwork versions instead of reusing R2 cache"
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -73,7 +81,11 @@ jobs:
             --prompts production/visual-system/assets/supermarket-pilot-prompts.json \
             --output assets/visual/hidden-economics \
             --manifest artifacts/asset-manifest.json \
-            --endpoint https://animation-image-generator.victorikaraoha23.workers.dev
+            --endpoint https://animation-image-generator.victorikaraoha23.workers.dev \
+            ${{ github.event.inputs.force_regenerate == 'true' && '--force-regenerate' || '' }}
+
+      - name: Test content-addressed artwork cache
+        run: python core/tests/test_visual_asset_cache.py
 
       - name: Run scene specification tests
         run: |

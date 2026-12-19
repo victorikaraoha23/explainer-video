@@ -46,15 +46,32 @@ jobs:
               "Portrait 9:16 composition. No captions, no lettering, no logos, no watermark. Keep the lower 22 percent visually quiet for subtitles."
             ].join("\n\n");
             console.log(`Generating ${i+1}/${jobs.length}: ${job.shot}`);
-            const response = await fetch(endpoint + "/generate", {
-              method:"POST",
-              headers:{"authorization":`Bearer ${process.env.IMAGE_API_TOKEN}`,"content-type":"application/json"},
-              body:JSON.stringify({prompt,key,width:1008,height:1792}),
-              signal:AbortSignal.timeout(600000)
-            });
-            const text = await response.text();
-            if (!response.ok) throw new Error(`Generation failed for ${filename} (HTTP ${response.status}): ${text.slice(0,1000)}`);
-            const result = JSON.parse(text);
+            let result;
+            let lastError = "";
+            for (let attempt = 1; attempt <= 2; attempt++) {
+              // On a moderation rejection, make the character explicitly adult and fully clothed.
+              const attemptPrompt = attempt === 1 ? prompt : [
+                prompt,
+                "The person depicted is an adult woman aged 25, fully clothed in ordinary sleepwear, sitting upright. Non-sexual domestic scene, no nudity, no suggestive framing."
+              ].join("\\n\\n");
+              const response = await fetch(endpoint + "/generate", {
+                method:"POST",
+                headers:{"authorization":`Bearer ${process.env.IMAGE_API_TOKEN}`,"content-type":"application/json"},
+                body:JSON.stringify({prompt:attemptPrompt,key,width:1008,height:1792}),
+                signal:AbortSignal.timeout(600000)
+              });
+              const text = await response.text();
+              if (response.ok) {
+                result = JSON.parse(text);
+                break;
+              }
+              lastError = `HTTP ${response.status}: ${text.slice(0,1000)}`;
+              if (!text.includes("output has been flagged") || attempt === 2) {
+                throw new Error(`Generation failed for ${filename}: ${lastError}`);
+              }
+              console.warn(`Moderation rejected ${filename}; retrying with explicit adult-safe framing.`);
+            }
+            if (!result) throw new Error(`Generation failed for ${filename}: ${lastError}`);
             if (!result.ok || result.format !== "jpg" || result.width !== 1008 || result.height !== 1792) {
               throw new Error("Unexpected Worker metadata: " + text.slice(0,1000));
             }

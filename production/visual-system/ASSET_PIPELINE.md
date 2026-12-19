@@ -25,7 +25,8 @@ The current image worker is a generation primitive, not a complete asset pipelin
 
 ## Layer contract
 
-Use only the layers needed by the shot:
+Use only the layers needed by the shot. Each scene-spec image layer may declare a `role` and a `parallax` multiplier (0–2; default 1). Depth remains the back-to-front sort key; role is semantic metadata, not a substitute for depth. Transparent PNGs are required for independently moving cut-outs. The renderer composites each layer separately and applies its own camera transform.
+
 - bg_far: sky, distant skyline or landscape.
 - bg_mid: room walls, shelves, buildings or furniture.
 - bg_near: window frames, foreground objects or aisle edges.
@@ -34,7 +35,7 @@ Use only the layers needed by the shot:
 - fx/*: isolated illustrated light, smoke, rain or atmosphere.
 - shadow/*: contact and cast shadows.
 
-Do not split every illustration into dozens of layers. Only separate elements that need independent movement, depth or lighting.
+Do not split every illustration into dozens of layers. Only separate elements that need independent movement, depth or lighting. A single opaque environment image is still a flat plate, even when assigned a depth value; do not describe it as a multiplane scene until at least two independently moving image planes with meaningful overlap are present.
 
 ## File conventions
 

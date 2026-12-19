@@ -48,6 +48,12 @@ for (const [candidate, expected] of invalidCases) {
 }
 
 assert.equal(evaluateBehavior({ type: "drift", start: 0, end: 4, amplitude: 20 }, 0), -20);
+assert.equal(evaluateBehavior({ type: "moveX", start: 0, end: 4, from: -100, to: 100 }, 0), -100);
+assert.equal(evaluateBehavior({ type: "moveX", start: 0, end: 4, from: -100, to: 100 }, 4), 100);
+assert.equal(evaluateBehavior({ type: "draw", start: 0, end: 4 }, 0), 0);
+assert.equal(evaluateBehavior({ type: "draw", start: 0, end: 4 }, 4), 1);
+assert.ok(validateSceneSpec({ ...graphicSpec, graphics: [{ ...graphicSpec.graphics[0], behavior: [{ type: "moveX", start: 0, end: 4, from: 0, to: 20 }] }] }).length === 0);
+assert.ok(validateSceneSpec({ ...graphicSpec, graphics: [{ ...graphicSpec.graphics[0], behavior: [{ type: "moveX", start: 0, end: 4, from: 0 }] }] }).some((e) => e.includes("finite from/to")));
 assert.ok(Math.abs(evaluateBehavior({ type: "fade", start: 0, end: 2, from: 0, to: 1 }, 1) - 0.5) < 0.001);
 assert.equal(evaluateBehavior({ type: "pulse", start: 0, end: 2, amplitude: 0.1 }, 0), 1);
 assert.equal(evaluateBehavior({ type: "pulse", start: 1, end: 3, amplitude: 0.1 }, 0.5), 1, "pulse must preserve neutral scale before its start");

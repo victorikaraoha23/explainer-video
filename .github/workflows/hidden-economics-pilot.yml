@@ -85,7 +85,7 @@ jobs:
             --prompts production/visual-system/assets/supermarket-pilot-prompts.json \
             --output assets/visual/hidden-economics \
             --manifest artifacts/asset-manifest.json \
-            --endpoint https://animation-assets.agentschat.space
+            --endpoint https://animation-image-generator.victorikaraoha23.workers.dev
       - name: Run scene specification tests
         run: |
           node core/tests/scene-spec.test.mjs

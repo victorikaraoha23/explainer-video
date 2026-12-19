@@ -68,7 +68,7 @@ async def synthesize_edge_tts(text: str, voice: str, rate: str, out_mp3: str):
     return words, sentences
 
 
-def group_words_to_cues(words: list, max_words: int = 7) -> list:
+def group_words_to_cues(words: list, max_words: int = 5) -> list:
     if not words:
         return []
     cues = []

@@ -1,0 +1,26 @@
+[
+  {
+    "file": "01-supermarket-aisle.jpg",
+    "key": "pilots/hidden-economics/01-supermarket-aisle.jpg",
+    "seed": 23001,
+    "width": 1008,
+    "height": 1792,
+    "prompt": "Create an original premium editorial cut-paper illustration for a vertical explainer video. A modern supermarket aisle viewed from a slightly elevated cinematic eye-level angle, shelves on both sides receding strongly into the distance, a milk carton visible at the far end as the visual destination, carefully arranged groceries in the foreground and middle distance. Strong foreground, midground and background separation, deep perspective, tactile layered paper construction, matte painted pigment, fine slightly irregular ink contours, subtle stationary paper grain, rich but restrained warm cream, sage, celadon, muted teal, terracotta and amber palette. Sophisticated magazine illustration, beautifully art-directed and visually rich, natural soft store lighting. Compose the central aisle as the focal point and leave clean negative space in the upper 18 percent for typography. No people, no logos, no brand names, no readable text, no labels, no numbers, no watermark."
+  },
+  {
+    "file": "02-supermarket-route.jpg",
+    "key": "pilots/hidden-economics/02-supermarket-route.jpg",
+    "seed": 23002,
+    "width": 1008,
+    "height": 1792,
+    "prompt": "Create an original premium editorial cut-paper illustration for a vertical explainer video, overhead three-quarter view of a supermarket floor. Show a clear, intelligently designed grocery store layout with long parallel shelving rows, cross aisles, end-cap displays and a small shopping basket or shopper silhouette navigating a winding path through the aisles. The visual should communicate that everyday essentials are separated and the route passes many tempting displays. Strong layered depth and readable spatial organization, matte painted pigment, tactile paper-cut shapes, fine irregular ink contours, subtle stationary paper grain, warm cream floor, sage and muted teal shelves, terracotta and amber accents, deep indigo shadows. Sophisticated magazine illustration, not a flat map or UI. Leave the upper 18 percent relatively uncluttered for title overlay. No logos, no brand names, no readable text, no labels, no arrows, no numbers, no watermark."
+  },
+  {
+    "file": "03-shopping-basket.jpg",
+    "key": "pilots/hidden-economics/03-shopping-basket.jpg",
+    "seed": 23003,
+    "width": 1008,
+    "height": 1792,
+    "prompt": "Create an original premium editorial cut-paper illustration for a vertical explainer video. A beautifully designed woven grocery shopping basket in a three-quarter close-up, containing a small assortment of everyday groceries: a milk carton, bread, eggs, fruit and a few colorful packaged goods with completely blank unbranded packaging. Several additional products are just entering the basket, suggesting an impulse purchase. The basket and groceries are the clear central focal subject, with tactile paper layers, subtle cast shadows, matte painted pigment, fine irregular ink contours, carefully cut silhouettes, subtle stationary paper grain and sophisticated warm cream, sage, muted teal, terracotta and amber palette. Strong composition, rich illustrated detail, premium editorial art direction. Leave the upper 20 percent open for typography. No people, no logos, no brand names, no readable text, no labels, no numbers, no watermark."
+  }
+]

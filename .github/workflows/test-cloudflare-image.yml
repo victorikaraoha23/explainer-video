@@ -1,0 +1,66 @@
+name: Test Cloudflare image generation
+
+on:
+  push:
+    branches:
+      - visual-production-system
+    paths:
+      - .github/workflows/test-cloudflare-image.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate-one:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Generate one benchmark image
+        env:
+          IMAGE_API_TOKEN: ${{ secrets.CLOUDFLARE_IMAGE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$IMAGE_API_TOKEN" || { echo "Missing CLOUDFLARE_IMAGE_API_TOKEN secret"; exit 1; }
+          mkdir -p output
+          response="$(curl --fail-with-body --silent --show-error \
+            --max-time 300 \
+            -X POST "https://animation-image-generator.victorikaraoha23.workers.dev/generate" \
+            -H "Authorization: Bearer $IMAGE_API_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data-binary @- <<'JSON'
+          {
+            "key": "benchmark/ai-woke-up/01-sleeping-city.png",
+            "width": 1008,
+            "height": 1792,
+            "prompt": "Create a richly illustrated cinematic editorial cutout animation background plate, vertical 9:16. A quiet modern city at 2:17 AM seen from an elevated rooftop, layered foreground rooftops, middle-distance apartment blocks, distant skyline fading into a deep midnight indigo sky. A few warm amber windows glow. Fine irregular ink contours, matte painted pigment, subtle tactile paper grain, sophisticated limited palette of midnight indigo, muted teal, dusty violet and warm amber. Beautiful hand-crafted storybook editorial illustration, atmospheric depth, carefully composed silhouettes, no text, no letters, no logos, no UI, no collage panels. Keep the lower quarter visually calm for captions."
+          }
+          JSON
+          )"
+          printf '%s\n' "$response" | jq .
+          key="$(printf '%s' "$response" | jq -er '.key')"
+          test "$key" = "benchmark/ai-woke-up/01-sleeping-city.png"
+          curl --fail-with-body --silent --show-error \
+            --max-time 120 \
+            -H "Authorization: Bearer $IMAGE_API_TOKEN" \
+            "https://animation-image-generator.victorikaraoha23.workers.dev/assets/$key" \
+            -o output/01-sleeping-city.png
+          file output/01-sleeping-city.png
+          python - <<'PY'
+          from pathlib import Path
+          import struct
+          p = Path("output/01-sleeping-city.png")
+          data = p.read_bytes()
+          assert data[:8] == b"\x89PNG\r\n\x1a\n", "Not a PNG"
+          width, height = struct.unpack(">II", data[16:24])
+          assert (width, height) == (1008, 1792), (width, height)
+          assert len(data) > 100_000, f"Unexpectedly small image: {len(data)} bytes"
+          print(f"Validated PNG: {width}x{height}, {len(data):,} bytes")
+          PY
+      - name: Upload generated image
+        uses: actions/upload-artifact@v4
+        with:
+          name: cloudflare-one-image-smoke-test
+          path: output/01-sleeping-city.png
+          if-no-files-found: error
+          retention-days: 3

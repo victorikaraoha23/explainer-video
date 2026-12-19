@@ -7,6 +7,7 @@ const EASINGS = {
 };
 const BEHAVIORS = new Set(["float", "drift", "pulse", "rotate", "fade", "moveX", "moveY", "draw", "path"]);
 const GRAPHIC_TYPES = new Set(["text", "rect", "circle", "line", "polygon"]);
+const LAYER_ROLES = new Set(["bg_far", "bg_mid", "bg_near", "subject", "prop", "fx", "shadow", "environment"]);
 const ASSET_PATH = /^(?!\/)(?![a-z]+:)[a-zA-Z0-9._/-]+\.(?:png|jpe?g|webp)$/i;
 const HEX_COLOR = /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i;
 const clamp01 = (v) => clamp(v, 0, 1);
@@ -64,6 +65,8 @@ export function validateSceneSpec(spec) {
     if (!(layer.width > 0 && layer.height > 0)) errors.push(`${layer.id || "layer"} dimensions must be positive`);
     if (layer.depth < 0 || layer.depth > 1) errors.push(`${layer.id || "layer"} depth must be between 0 and 1`);
     if (layer.opacity !== undefined && (!Number.isFinite(layer.opacity) || layer.opacity < 0 || layer.opacity > 1)) errors.push(`${layer.id}: opacity must be between 0 and 1`);
+    if (layer.role !== undefined && !LAYER_ROLES.has(layer.role)) errors.push(`${layer.id}: unsupported layer role`);
+    if (layer.parallax !== undefined && (!Number.isFinite(layer.parallax) || layer.parallax < 0 || layer.parallax > 2)) errors.push(`${layer.id}: parallax must be between 0 and 2`);
     if (layer.fit !== undefined && !["contain", "cover", "stretch"].includes(layer.fit)) errors.push(`${layer.id}: unsupported fit mode`);
     validateBehaviorList(layer.behavior, spec.duration, layer.id || "layer", errors);
   }
@@ -153,13 +156,13 @@ export function evaluateBehavior(behavior, t) {
   }
 }
 
-export function getDepthTransform(depth, camera) {
+export function getDepthTransform(depth, camera, parallaxMultiplier = 1) {
   const normalizedDepth = clamp01(Number.isFinite(depth) ? depth : 0.5);
   const parallax = 0.35 + normalizedDepth * 0.9;
   const zoomDelta = (Number.isFinite(camera?.zoom) ? camera.zoom : 1) - 1;
   return {
-    x: (Number(camera?.x) || 0) * (1 - parallax),
-    y: (Number(camera?.y) || 0) * (1 - parallax),
+    x: (Number(camera?.x) || 0) * (1 - parallax) * parallaxMultiplier,
+    y: (Number(camera?.y) || 0) * (1 - parallax) * parallaxMultiplier,
     scale: 1 + zoomDelta * (normalizedDepth - 0.5) * 0.7,
   };
 }
@@ -323,7 +326,7 @@ export function createSceneRenderer(stage, spec, { assetBase = "./", onReady = (
             if (behavior.orient === true) rotation += point.angle;
           }
         }
-        const depthTransform = getDepthTransform(item.depth, cam);
+        const depthTransform = getDepthTransform(item.depth, cam, item.parallax ?? 1);
         scale *= depthTransform.scale;
         ctx.save();
         ctx.globalAlpha *= clamp01(opacity);

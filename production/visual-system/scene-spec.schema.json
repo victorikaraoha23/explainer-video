@@ -137,7 +137,7 @@
         },
         "asset": {
           "type": "string",
-          "pattern": "^[a-zA-Z0-9._/-]+\\.(png|jpe?g|webp)$"
+          "pattern": "^[a-zA-Z0-9._/-]+\\\\.(png|jpe?g|webp|svg)$"
         },
         "x": {
           "type": "number"
@@ -399,6 +399,11 @@
               "type": "number",
               "minimum": 40,
               "maximum": 1000
+            },
+            "parallax": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
             }
           }
         }
@@ -479,6 +484,11 @@
               "type": "number",
               "minimum": 0,
               "maximum": 100
+            },
+            "parallax": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
             }
           }
         }
@@ -548,6 +558,11 @@
               "type": "number",
               "minimum": 1,
               "maximum": 32
+            },
+            "parallax": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
             }
           }
         }
@@ -626,6 +641,11 @@
               "type": "number",
               "minimum": 1,
               "maximum": 32
+            },
+            "parallax": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
             }
           }
         }
@@ -708,6 +728,11 @@
               "type": "number",
               "minimum": 1,
               "maximum": 32
+            },
+            "parallax": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 2
             }
           }
         }

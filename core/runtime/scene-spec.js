@@ -93,7 +93,16 @@ export function createSceneRenderer(stage, spec, { assetBase = "./", onReady = (
   const images = new Map();
   const load = (layer) => new Promise((resolve, reject) => {
     const img = new Image();
-    img.onload = () => { images.set(layer.id, img); resolve(); };
+    img.onload = async () => {
+      try {
+        // load fires when bytes arrive; decode() ensures the first captured frame can draw the image.
+        await img.decode();
+        images.set(layer.id, img);
+        resolve();
+      } catch (error) {
+        reject(new Error(`Failed to decode scene asset: ${layer.asset}: ${error.message}`));
+      }
+    };
     img.onerror = () => reject(new Error(`Failed to load scene asset: ${layer.asset}`));
     img.src = new URL(layer.asset, new URL(assetBase, window.location.href)).href;
   });

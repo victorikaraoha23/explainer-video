@@ -181,34 +181,39 @@ function drawAisle(ctx, W, H, t, portrait, depthShift = 0) {
 }
 
 function drawShopper(ctx, x, y, s, walk, reach = 0, turn = 0) {
-  at(ctx, x, y, s, 0, () => {
-    const step = Math.sin(walk * Math.PI * 2);
-    // Legs articulate from the hip; shoes remain planted during each half-step.
-    at(ctx, -10, 42, 1, step * .23, () => {
-      line(ctx, "M0 0Q-5 23 -10 47", "#51413B", 7);
-      path(ctx, "M-19 44Q-7 39 2 47L5 55L-22 56Z", COLORS.indigo, COLORS.ink, 1.7);
+  const phase = walk * Math.PI * 2;
+  const stride = Math.sin(phase);
+  const counterStride = Math.sin(phase + Math.PI);
+  const bounce = Math.abs(Math.sin(phase)) * 2.4;
+  at(ctx, x, y + bounce * s, s, 0, () => {
+    // Hip-driven alternating gait. Bent knees and angled shoes make each step legible.
+    at(ctx, -10, 42, 1, stride * .34, () => {
+      path(ctx, "M0 0Q-7 17 -8 30L-13 48", null, "#51413B", 7);
+      path(ctx, "M-20 45Q-9 39 0 46L4 54L-22 56Z", COLORS.indigo, COLORS.ink, 1.7);
     });
-    at(ctx, 10, 42, 1, -step * .23, () => {
-      line(ctx, "M0 0Q5 23 10 47", "#51413B", 7);
-      path(ctx, "M-4 45Q10 39 20 48L23 55L-4 56Z", COLORS.indigo, COLORS.ink, 1.7);
+    at(ctx, 10, 42, 1, counterStride * .34, () => {
+      path(ctx, "M0 0Q7 17 8 30L13 48", null, "#51413B", 7);
+      path(ctx, "M-4 45Q9 39 19 46L23 54L-4 56Z", COLORS.indigo, COLORS.ink, 1.7);
     });
-    path(ctx, "M-31-7Q-34-39-15-49L18-47Q38-33 31 6L24 48Q0 58-25 45Z", COLORS.coat, COLORS.ink, 2.5);
-    path(ctx, "M-20-38Q0-48 20-38L9-6L-8-6Z", "#E7D8BD", null);
-    // Neck and head.
-    path(ctx, "M-9-53L-8-66L10-66L12-51", COLORS.skin, COLORS.ink, 1.5);
-    at(ctx, 0, -80, 1, turn, () => {
-      path(ctx, "M-26-7Q-36-28-24-47Q-14-65 8-59Q34-55 31-29L26-4Q14 11-9 5Z", COLORS.skin, COLORS.ink, 2);
-      path(ctx, "M-27-32Q-37-63-8-71Q25-78 34-48L25-40Q11-57-9-48Q-19-42-27-32Z", "#47332F", COLORS.ink, 1.6);
-      ellipse(ctx, 9, -28, 2.5, 3.8, COLORS.ink);
-      path(ctx, "M8-13Q15-9 20-15", null, "#9C594B", 1.5);
-      ellipse(ctx, 27, -18, 5, 8, COLORS.skin, COLORS.ink, 1.1);
+    // The coat follows the gait with a small opposing shoulder rotation.
+    at(ctx, 0, 0, 1, -stride * .025, () => {
+      path(ctx, "M-31-7Q-34-39-15-49L18-47Q38-33 31 6L24 48Q0 58-25 45Z", COLORS.coat, COLORS.ink, 2.5);
+      path(ctx, "M-20-38Q0-48 20-38L9-6L-8-6Z", "#E7D8BD", null);
+      path(ctx, "M-9-53L-8-66L10-66L12-51", COLORS.skin, COLORS.ink, 1.5);
+      at(ctx, 0, -80 - bounce * .35, 1, turn + stride * .018, () => {
+        path(ctx, "M-26-7Q-36-28-24-47Q-14-65 8-59Q34-55 31-29L26-4Q14 11-9 5Z", COLORS.skin, COLORS.ink, 2);
+        path(ctx, "M-27-32Q-37-63-8-71Q25-78 34-48L25-40Q11-57-9-48Q-19-42-27-32Z", "#47332F", COLORS.ink, 1.6);
+        ellipse(ctx, 9, -28, 2.5, 3.8, COLORS.ink);
+        path(ctx, "M8-13Q15-9 20-15", null, "#9C594B", 1.5);
+        ellipse(ctx, 27, -18, 5, 8, COLORS.skin, COLORS.ink, 1.1);
+      });
     });
-    // One arm swings; the other reaches toward the shelf when prompted.
-    at(ctx, -27, -28, 1, -.18 - reach * .85 + step * .06, () => {
+    // Arms counter-swing naturally; the reaching arm overrides its swing at the shelf.
+    at(ctx, -27, -28, 1, -.18 + stride * .22 - reach * .85, () => {
       line(ctx, "M0 0Q-10 26 -6 48", COLORS.skin, 8);
       ellipse(ctx, -6, 50, 6, 8, COLORS.skin, COLORS.ink, 1.3);
     });
-    at(ctx, 27, -28, 1, .2 + reach * .6, () => {
+    at(ctx, 27, -28, 1, .2 - stride * .2 + reach * .6, () => {
       line(ctx, `M0 0Q${reach ? 17 : 8} 18 ${reach ? 37 : 15} ${reach ? -12 : 48}`, COLORS.skin, 8);
       ellipse(ctx, reach ? 37 : 15, reach ? -12 : 48, 6, 8, COLORS.skin, COLORS.ink, 1.3);
     });
@@ -221,9 +226,15 @@ function drawCart(ctx, x, y, s, roll, milk = false) {
     path(ctx, "M-47-40L59-40L43 7L-34 7Z", "#B7D2C4A8", COLORS.ink, 2);
     for (let i = 0; i < 5; i++) line(ctx, `M${-32+i*18}-38L${-25+i*15}5`, "#6F8174", 1.2);
     line(ctx, "M-40 15L-54 54M42 15L55 54", "#6A5144", 3.4);
-    ellipse(ctx, -55, 57, 8, 8, COLORS.indigo);
-    ellipse(ctx, 55, 57, 8, 8, COLORS.indigo);
-    if (milk) drawMilk(ctx, 2, -33, .43, -.08);
+    // Spoked wheels visibly rotate as the cart travels; the basket gently follows the handle.
+    const wheelAngle = roll * Math.PI * 5;
+    for (const wx of [-55, 55]) {
+      ellipse(ctx, wx, 57, 8, 8, COLORS.indigo, COLORS.ink, 1);
+      at(ctx, wx, 57, 1, wheelAngle, () => {
+        line(ctx, "M-5 0L5 0M0-5L0 5", COLORS.cream, 1.4);
+      });
+    }
+    if (milk) drawMilk(ctx, 2, -33 + Math.sin(roll * Math.PI * 2) * 1.5, .43, -.08);
     if (roll) {
       const rng = createRng(8);
       for (let i = 0; i < 4; i++) drawProduct(ctx, -24 + i*19, -31 - (i%2)*5, i, .33, i+4);

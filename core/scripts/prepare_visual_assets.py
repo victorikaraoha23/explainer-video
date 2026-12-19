@@ -14,7 +14,7 @@ CACHE_SCHEMA = 1
 MIN_IMAGE_BYTES = 50_000
 
 
-def cache_identity(item):
+def cache_identity(item, regeneration_nonce=None):
     inputs = {
         "cache_schema": CACHE_SCHEMA,
         "asset_identity": item["key"],
@@ -24,6 +24,7 @@ def cache_identity(item):
         "height": int(item["height"]),
         "seed": item.get("seed"),
         "generation_settings": {"provider_policy": "workers-ai-then-authenticated-pollinations"},
+        "regeneration_nonce": regeneration_nonce,
     }
     canonical = json.dumps(inputs, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
@@ -54,8 +55,9 @@ def prepare(args):
     output.mkdir(parents=True, exist_ok=True)
     manifest = []
 
+    regeneration_nonce = os.environ.get("GITHUB_RUN_ID") if args.force_regenerate else None
     for item in prompts:
-        digest, identity = cache_identity(item)
+        digest, identity = cache_identity(item, regeneration_nonce)
         cache_key = f"pilots/hidden-economics/cache/v{CACHE_SCHEMA}/{digest}.jpg"
         asset_url = endpoint + "/assets/" + "/".join(
             urllib.parse.quote(part, safe="") for part in cache_key.split("/")
@@ -120,4 +122,5 @@ if __name__ == "__main__":
     parser.add_argument("--output", required=True)
     parser.add_argument("--manifest", required=True)
     parser.add_argument("--endpoint", required=True)
+    parser.add_argument("--force-regenerate", action="store_true", help="Create a fresh immutable cache version for this workflow run")
     prepare(parser.parse_args())

@@ -79,6 +79,7 @@ export function validateSceneSpec(spec) {
     for (const key of ["x", "y", "depth"]) if (!Number.isFinite(graphic[key])) errors.push(`${graphic.id}: missing numeric ${key}`);
     if (graphic.depth < 0 || graphic.depth > 1) errors.push(`${graphic.id}: depth must be between 0 and 1`);
     if (graphic.opacity !== undefined && (!Number.isFinite(graphic.opacity) || graphic.opacity < 0 || graphic.opacity > 1)) errors.push(`${graphic.id}: opacity must be between 0 and 1`);
+    if (graphic.parallax !== undefined && (!Number.isFinite(graphic.parallax) || graphic.parallax < 0 || graphic.parallax > 2)) errors.push(`${graphic.id}: parallax must be between 0 and 2`);
     if (graphic.type === "text") {
       if (typeof graphic.text !== "string" || !graphic.text.trim() || graphic.text.length > 160) errors.push(`${graphic.id}: text must contain 1–160 characters`);
       if (!(Number.isFinite(graphic.size) && graphic.size >= 16 && graphic.size <= 180)) errors.push(`${graphic.id}: text size must be 16–180`);

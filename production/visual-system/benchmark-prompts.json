@@ -1,27 +1,27 @@
 [
   {
-    "file": "01-sleeping-city.png",
-    "shot": "Establishing wide",
-    "prompt": "A quiet city at 2:17 a.m. viewed from inside a teenager's bedroom through a large window. Foreground: softly illustrated curtain and window frame. Midground: cozy lived-in bedroom with adult woman in her early twenties resting in bed in bed, desk and warm bedside lamp. Background: layered apartment buildings with a few amber windows beneath an indigo night sky. Rich architectural and environmental detail, cinematic vertical composition, clear visual depth."
+    "file": "01-coast-at-dusk.png",
+    "shot": "The lonely lighthouse",
+    "prompt": "A breathtaking remote coastline at blue hour, seen from a high cliff. A tall weathered white stone lighthouse stands on a narrow headland above a vast dark teal sea. Layered slate cliffs, windswept grass, tiny warm windows in a distant coastal village, rolling clouds and a deep indigo sky. The lighthouse beam is faint and barely visible. No people, no animals, no boats, no text. Cinematic editorial cut-paper illustration, intricate matte painted textures, fine irregular ink contours, rich layered foreground midground background."
   },
   {
-    "file": "02-phone-wakes.png",
-    "shot": "Medium bedroom",
-    "prompt": "The same young adult woman in her early twenties, warm brown skin, distinctive dark curly hair silhouette, oversized muted-indigo sleep shirt, asleep in bed in the same detailed bedroom. A smartphone on the bedside table suddenly lights up with restrained cool cyan light that paints a clear illustrated light shape across her cheek, blanket and wall. Detailed room, expressive character design, believable proportions, paper-cut editorial illustration."
+    "file": "02-light-goes-out.png",
+    "shot": "The light goes out",
+    "prompt": "Interior of an old lighthouse lantern room high above the sea, a beautiful brass-and-glass Fresnel lens in the center, its warm golden light fading to a tiny ember. Tall curved windows reveal storm clouds and waves outside. Detailed brass mechanisms, weathered stone, glass reflections and long graphic shadows. No people, no animals, no text. Sophisticated cinematic editorial cut-paper illustration, hand-painted matte pigment, fine ink contours, strong depth and dramatic warm-versus-indigo lighting."
   },
   {
-    "file": "03-devices-wake.png",
-    "shot": "Prop detail montage plate",
-    "prompt": "A richly illustrated editorial still life in the same bedroom: foreground smartphone glowing on bedside table, middle distance open laptop on a wooden desk waking with a cool screen glow, smart speaker on shelf with a thin illuminated ring. Books, plant, curtains and wall details establish a lived-in room. Three devices are clearly distinct and spatially arranged. No floating UI panels."
+    "file": "03-lanterns-at-sea.png",
+    "shot": "A chain of lights appears",
+    "prompt": "A poetic wide view across a dark restless sea at night. A chain of tiny warm golden lanterns floats safely in small sheltered tide pools and along the curved coastline, forming a winding path toward a dark lighthouse on the headland. Waves catch thin silver-blue highlights, cliffs and grasses create layered silhouettes, distant village windows glow softly. No people, no animals, no readable text. Premium storybook editorial cut-paper art, rich matte pigment, delicate irregular ink contours, carefully layered cinematic composition."
   },
   {
-    "file": "04-girl-wakes.png",
-    "shot": "Character close-up",
-    "prompt": "The same adult woman in her early twenties, warm brown skin, distinctive dark curly hair silhouette and muted-indigo long-sleeved top, is now seated upright at the wooden desk in the same detailed bedroom. She looks from the glowing smartphone toward the laptop and smart speaker with a startled, uneasy expression. Cyan device light contrasts with the warm amber bedside lamp. Rich layered editorial cut-paper illustration, believable adult anatomy, fully clothed, ordinary non-sexual domestic scene, close cinematic portrait framing."
+    "file": "04-light-returns.png",
+    "shot": "The lighthouse finds its light",
+    "prompt": "Inside the same old lighthouse lantern room, the large brass Fresnel lens begins to glow brilliantly with warm golden light, sending elegant beams through curved glass windows into the night. Intricate brass gears, stone walls and glass reflections are richly detailed. Beyond the windows the storm is clearing over the dark teal sea. No people, no animals, no text. Cinematic editorial cut-paper illustration, matte painted pigment, fine irregular ink contours, dramatic light rays and deep layered perspective."
   },
   {
-    "file": "05-message-reveal.png",
-    "shot": "Over-shoulder reveal",
-    "prompt": "Over-the-shoulder close-up of the same young adult woman in her early twenties holding the same smartphone in the same bedroom. Her reflected eyes are visible in the dark glass. The screen shows a simple blank notification panel with no readable text, leaving clear space for typography to be composited later. Her fingers grip the phone naturally. Carefully illustrated hand, phone and room details, suspenseful restrained lighting."
+    "file": "05-dawn-coast.png",
+    "shot": "The coast at sunrise",
+    "prompt": "A magnificent sunrise over the same remote coastline. The tall white stone lighthouse stands bright and steady on the headland, its golden lamp glowing gently as the first peach and amber sunlight breaks through indigo clouds. Calm teal waves, layered cliffs, windswept grasses and a tiny coastal village with warm windows complete the scene. The sea reflects a long path of gold. No people, no animals, no text. Hopeful cinematic editorial cut-paper illustration, premium hand-painted matte pigment, fine irregular ink contours, beautiful atmospheric depth."
   }
 ]

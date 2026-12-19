@@ -70,14 +70,14 @@ jobs:
 
       - name: Generate artwork directly through Cloudflare Workers AI
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_IMAGE_API_TOKEN }}
+          IMAGE_API_TOKEN: ${{ secrets.CLOUDFLARE_IMAGE_API_TOKEN }}
         run: |
           set -euo pipefail
           test -n "$CLOUDFLARE_API_TOKEN"
           python core/scripts/prepare_visual_assets.py \
             --prompts production/visual-system/assets/supermarket-pilot-prompts.json \
             --output assets/visual/hidden-economics \
-            --manifest artifacts/asset-manifest.json
+            --manifest artifacts/asset-manifest.json \\\n            --endpoint https://animation-image-generator.victorikaraoha23.workers.dev
 
       - name: Run scene specification tests
         run: |

@@ -59,7 +59,8 @@ export function validateSceneSpec(spec) {
 
 export function evaluateBehavior(behavior, t) {
   const p = progress(t, behavior.start, behavior.end);
-  if (t < behavior.start || t > behavior.end) return behavior.type === "fade" ? (t < behavior.start ? 0 : 1) : 0;
+  if (t < behavior.start) return behavior.type === "fade" ? (behavior.from ?? 0) : 0;
+  if (t > behavior.end) return behavior.type === "fade" ? (behavior.to ?? 1) : 0;
   const phase = p * Math.PI * 2 * (behavior.frequency || 1);
   switch (behavior.type) {
     case "float": return Math.sin(phase) * (behavior.amplitude ?? 8);

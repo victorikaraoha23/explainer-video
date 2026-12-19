@@ -20,7 +20,8 @@ function validateBehaviorList(behavior, duration, id, errors) {
     if (b.frequency !== undefined && !(Number.isFinite(b.frequency) && b.frequency > 0)) errors.push(`${id}: behavior frequency must be positive`);
     for (const key of ["amplitude", "from", "to"]) if (b[key] !== undefined && !Number.isFinite(b[key])) errors.push(`${id}: behavior ${key} must be finite`);
     if (["moveX", "moveY"].includes(b.type) && (![b.from, b.to].every(Number.isFinite) || b.easing !== undefined && !Object.hasOwn(EASINGS, b.easing))) errors.push(`${id}: ${b.type} requires finite from/to and a supported easing`);
-    if (b.type === "draw" && b.type === "draw" && b.from !== undefined && (b.from < 0 || b.from > 1)) errors.push(`${id}: draw from must be between 0 and 1`);\n    if (b.type === "fade" || b.type === "draw") {
+    if (b.type === "draw" && b.type === "draw" && b.from !== undefined && (b.from < 0 || b.from > 1)) errors.push(`${id}: draw from must be between 0 and 1`);
+    if (b.type === "fade" || b.type === "draw") {
       for (const key of ["from", "to"]) if (b[key] !== undefined && (b[key] < 0 || b[key] > 1)) errors.push(`${id}: fade ${key} must be between 0 and 1`);
     }
   }

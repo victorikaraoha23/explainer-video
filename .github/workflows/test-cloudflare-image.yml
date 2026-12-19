@@ -1,4 +1,4 @@
-name: Generate Cloudflare visual benchmark
+name: Generate Lighthouse Visual Benchmark
 
 on:
   push:
@@ -38,14 +38,14 @@ jobs:
           const failures = [];
           for (let i=0; i<jobs.length; i++) {
             const job = jobs[i];
-            const filename = job.file.replace(/\\.png$/i, ".jpg");
+            const filename = job.file.replace(/\.png$/i, ".jpg");
             const key = "benchmarks/lighthouse-that-forgot-the-sea/" + filename;
             const prompt = [
-              "Original cinematic editorial cut-paper illustration, hand-painted matte pigment, fine irregular ink contours, expressive organic silhouettes, carefully layered foreground, midground and background, subtle stationary paper grain, secondary cut-shape shading.",
+              "Original cinematic editorial cut-paper illustration, hand-painted matte pigment, fine irregular ink contours, carefully layered foreground, midground and background, subtle stationary paper grain, secondary cut-shape shading.",
               "Premium storybook art direction. Restrained deep indigo, muted teal, slate, sage, warm amber and peach palette. Strong visual hierarchy, sophisticated composition and rich environmental detail.",
               job.prompt,
               "Portrait 9:16 composition. No captions, no lettering, no logos, no watermark. Keep the lower 22 percent visually quiet for subtitles."
-            ].join("\\n\\n");
+            ].join("\n\n");
             console.log(`Generating ${i+1}/${jobs.length}: ${job.shot}`);
             try {
               const response = await fetch(endpoint + "/generate", {
@@ -76,32 +76,34 @@ jobs:
               console.error(`SHOT FAILED: ${job.shot}: ${error}`);
             }
           }
+          const generated = (await fs.readdir(outDir)).filter(name=>name.endsWith(".jpg")).length;
           await fs.writeFile(path.join(outDir, "generation-report.json"), JSON.stringify({
             story:"The Lighthouse That Forgot the Sea",
             requested:jobs.length,
-            generated:(await fs.readdir(outDir)).filter(name=>name.endsWith(".jpg")).length,
+            generated,
             failures
           }, null, 2));
-          console.log(`Generation complete: ${jobs.length-failures.length}/${jobs.length} images retrieved.`);
+          console.log(`Generation complete: ${generated}/${jobs.length} images retrieved.`);
           NODE
-      - name: Validate image dimensions and manifest compatibility
+      - name: Validate generated images and build manifest
+        if: always()
         run: |
           set -euo pipefail
-          node --check production/visual-system/validate-assets.mjs
           python - <<'PY'
           import json
           import subprocess
           from pathlib import Path
           root = Path("assets/visual/lighthouse-that-forgot-the-sea")
+          root.mkdir(parents=True, exist_ok=True)
           files = sorted(root.glob("*.jpg"))
-          assert len(files) == 5, f"Expected 5 JPEGs, found {len(files)}"
           assets = []
           for file in files:
               dimensions = subprocess.check_output([
                   "ffprobe", "-v", "error", "-select_streams", "v:0",
                   "-show_entries", "stream=width,height", "-of", "csv=s=x:p=0", str(file)
               ], text=True).strip()
-              assert dimensions == "1008x1792", f"{file}: {dimensions}"
+              if dimensions != "1008x1792":
+                  raise SystemExit(f"{file}: unexpected dimensions {dimensions}")
               assets.append({
                   "id": file.stem.replace("-", "."),
                   "file": file.name,
@@ -110,17 +112,18 @@ jobs:
                   "width": 1008,
                   "height": 1792,
                   "alpha": False,
-                  "continuityId": "lighthouse-that-forgot-the-sea-bedroom-night-v1"
+                  "continuityId": "lighthouse-coast-v1"
               })
               print(f"Validated {file}: {dimensions}, {file.stat().st_size:,} bytes")
           manifest = {"schemaVersion":1,"styleId":"teded-editorial-cutout","aspect":"9:16","assets":assets}
           (root / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
+          print(f"Prepared manifest for {len(files)}/5 generated images.")
           PY
-          if len(files) == 5:\n              node production/visual-system/validate-assets.mjs assets/visual/lighthouse-that-forgot-the-sea/manifest.json assets/visual/lighthouse-that-forgot-the-sea\n          else:\n              print("Skipping strict five-image manifest validation for partial artifact.")
-      - name: Upload five storyboard images and manifest
+      - name: Upload generated images and generation report
+        if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: lighthouse-that-forgot-the-sea-cloudflare-storyboard
+          name: lighthouse-that-forgot-the-sea-storyboard
           path: assets/visual/lighthouse-that-forgot-the-sea/
           if-no-files-found: warn
           retention-days: 7

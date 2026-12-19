@@ -8,7 +8,7 @@ const EASINGS = {
 const BEHAVIORS = new Set(["float", "drift", "pulse", "rotate", "fade", "moveX", "moveY", "draw", "path"]);
 const GRAPHIC_TYPES = new Set(["text", "rect", "circle", "line", "polygon"]);
 const LAYER_ROLES = new Set(["bg_far", "bg_mid", "bg_near", "subject", "prop", "fx", "shadow", "environment"]);
-const ASSET_PATH = /^(?!\/)(?![a-z]+:)[a-zA-Z0-9._/-]+\.(?:png|jpe?g|webp)$/i;
+const ASSET_PATH = /^(?!\/)(?![a-z]+:)[a-zA-Z0-9._/-]+\.(?:png|jpe?g|webp|svg)$/i;
 const HEX_COLOR = /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i;
 const clamp01 = (v) => clamp(v, 0, 1);
 const progress = (t, start, end) => clamp01((t - start) / Math.max(0.001, end - start));

@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vikara.dev/schemas/visual-asset-manifest-v1.json",
+  "title": "Visual Asset Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "styleId",
+    "aspect",
+    "assets"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "styleId": {
+      "const": "teded-editorial-cutout"
+    },
+    "aspect": {
+      "const": "9:16"
+    },
+    "assets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "file",
+          "role",
+          "layer",
+          "width",
+          "height",
+          "alpha",
+          "continuityId"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 3,
+            "pattern": "^[a-z0-9][a-z0-9._-]+$"
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1,
+            "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$)).+\\.png$"
+          },
+          "role": {
+            "enum": [
+              "background",
+              "character",
+              "character-part",
+              "prop",
+              "effect",
+              "shadow"
+            ]
+          },
+          "layer": {
+            "enum": [
+              "bg_far",
+              "bg_mid",
+              "bg_near",
+              "character_base",
+              "character_parts",
+              "props",
+              "fx",
+              "shadow"
+            ]
+          },
+          "width": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "height": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "alpha": {
+            "type": "boolean"
+          },
+          "continuityId": {
+            "type": "string",
+            "minLength": 2
+          },
+          "source": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

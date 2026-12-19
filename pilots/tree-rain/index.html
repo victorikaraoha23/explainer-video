@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Tree That Makes Its Own Rain</title>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from '/core/runtime/stage.js';
+import { ease, lerp, clamp, createRng } from '/core/runtime/motion.js';
+
+const stage = new ExplainerStage({
+  id:'tree-that-makes-its-own-rain',
+  title:'The Tree That Makes Its Own Rain',
+  duration:90, fps:30, bg:'#D8D1B8',
+  events:[{t:9,sfx:'soft_whoosh'},{t:20,sfx:'water_drop'},{t:31,sfx:'rising_whoosh'},{t:43,sfx:'sparkle'},{t:55,sfx:'wide_whoosh'},{t:72,sfx:'distant_thunder'},{t:80,sfx:'rain_start'}]
+});
+stage.meta.lang='en';
+stage.meta.bgm='editorial_pulse';
+stage.meta.narration="Look at a tree. It stands perfectly still. No engines. No pipes. No machinery. But hidden inside its leaves is a process so powerful that it helps move enormous amounts of water into the sky. And it begins with something surprisingly simple. Sunlight. Deep underground, tiny root hairs pull water from the soil. That water enters the tree and begins a long journey upward, travelling through microscopic tubes inside its trunk. Higher. And higher. Until it reaches the leaves. But the tree isn't finished with the water. On the surface of each leaf are thousands of microscopic openings called stomata. They open and close like tiny doors. As water escapes through them as invisible vapour, more water is drawn upward from the roots. This process is called transpiration. A tree is, in a sense, a living water pump. Now imagine millions of trees doing this together. They release water vapour into the atmosphere. That moisture mixes with the air, influences humidity, and can contribute to cloud formation when atmospheric conditions are right. Forests don't control the weather like a switch. But they can help shape the conditions that make rainfall possible. So the next time you see a forest beneath a cloudy sky, remember: the forest isn't simply waiting for the rain. It's participating in the journey that brings water back to Earth. And the quietest things in nature can have the biggest influence.";
+
+const c=stage.ctx, TAU=Math.PI*2;
+let W=675,H=1200;
+const C={ink:'#26352F',deep:'#203C37',green:'#52734D',leaf:'#78945A',light:'#C7C88A',cream:'#F4EBD5',soil:'#80644A',soil2:'#A17C57',blue:'#6DAFC0',pale:'#B9D9D5',gold:'#E6B75D',rust:'#B96D50'};
+const smooth=(a,b,t)=>{const x=clamp((t-a)/(b-a),0,1);return x*x*(3-2*x)};
+function rr(x,y,w,h,r,fill,stroke=C.ink,lw=3){c.beginPath();c.roundRect(x,y,w,h,r);c.fillStyle=fill;c.fill();if(stroke){c.lineWidth=lw;c.strokeStyle=stroke;c.stroke();}}
+function line(x1,y1,x2,y2,color=C.ink,w=3){c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.strokeStyle=color;c.lineWidth=w;c.lineCap='round';c.stroke();}
+function ellipse(x,y,rx,ry,fill,stroke=null,w=2){c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke();}}
+function path(points,fill,stroke=C.ink,w=3){c.beginPath();c.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)c.lineTo(points[i][0],points[i][1]);c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.lineJoin='round';c.stroke();}}
+function text(st,str,x,y,size=28,color=C.ink,align='center',weight=700){st.drawText(str,x,y,{size,weight,color,align,baseline:'middle',maxWidth:W-72,role:'title'});}
+function bg(top='#E7DCC1',bottom='#D2D2AF'){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,top);g.addColorStop(1,bottom);c.fillStyle=g;c.fillRect(0,0,W,H);}
+function sun(x,y,r=65){ellipse(x,y,r,r,C.gold);for(let i=0;i<12;i++){const a=i*TAU/12;line(x+Math.cos(a)*(r+15),y+Math.sin(a)*(r+15),x+Math.cos(a)*(r+35),y+Math.sin(a)*(r+35),C.gold,5);}}
+function cloud(x,y,s=1,alpha=1){c.save();c.globalAlpha=alpha;c.fillStyle=C.cream;c.beginPath();c.arc(x-48*s,y,42*s,0,TAU);c.arc(x,y-24*s,55*s,0,TAU);c.arc(x+52*s,y,39*s,0,TAU);c.lineTo(x+82*s,y+25*s);c.lineTo(x-88*s,y+25*s);c.closePath();c.fill();c.restore();}
+function leaf(x,y,s,r=0,col=C.leaf){c.save();c.translate(x,y);c.rotate(r);c.scale(s,s);path([[0,0],[-32,-26],[-58,-9],[-37,24],[0,0]],col,C.ink,2);line(0,0,-48,-10,'#D6D49A',2);c.restore();}
+function tree(x,y,s=1,opts={}){c.save();c.translate(x,y);c.scale(s,s);
+  path([[-42,0],[-34,-170],[-76,-280],[-55,-288],[-8,-205],[5,-365],[28,-367],[25,-205],[88,-288],[107,-275],[47,-163],[58,0]],'#89694D',C.ink,5);
+  for(let i=0;i<7;i++){const a=i*TAU/7;leaf(Math.cos(a)*80, -285+Math.sin(a)*55,1.45,a,C.leaf);leaf(Math.cos(a)*48,-365+Math.sin(a)*35,1.15,a+.6,'#8EA36A');}
+  ellipse(0,5,140,18,'#526C43');
+  if(opts.roots){for(let i=-4;i<=4;i++){c.beginPath();c.moveTo(0,-3);c.quadraticCurveTo(i*32,40,i*57,110+Math.abs(i)*7);c.strokeStyle='#6D503D';c.lineWidth=7-Math.abs(i)*.45;c.stroke();}}
+  c.restore();}
+function particle(x,y,r=7,a=1){c.save();c.globalAlpha=a;ellipse(x,y,r,r,C.blue,'#E9F5E8',2);c.restore();}
+function soil(){c.fillStyle=C.soil;c.fillRect(0,790,W,410);c.fillStyle=C.soil2;c.fillRect(0,790,W,22);for(let i=0;i<55;i++){const x=(i*97)%W,y=830+(i*67)%340;ellipse(x,y,2+(i%3),2+(i%3),'#C09A70');}}
+function roots(){for(let i=-5;i<=5;i++){c.beginPath();c.moveTo(W/2,785);c.bezierCurveTo(W/2+i*22,880,W/2+i*48,970,W/2+i*70,1120+(i%2)*20);c.strokeStyle='#5C4538';c.lineWidth=10-Math.abs(i)*.7;c.lineCap='round';c.stroke();for(let j=0;j<4;j++){line(W/2+i*48+j*9,980+j*24,W/2+i*67+j*15,1010+j*27,'#6E5140',3);}}}
+function groundLine(){c.fillStyle='#80945D';c.fillRect(0,780,W,18);}
+function waterPath(t,fromY,toY,x=W/2,count=8){for(let i=0;i<count;i++){const p=(t*.23+i/count)%1;const y=lerp(fromY,toY,p);particle(x+Math.sin(p*8+i)*9,y,6+2*Math.sin(i),.8);}}
+function leafMacro(t){c.save();c.translate(W/2,H*.49);c.rotate(-.12);c.scale(1.7,1.7);path([[-220,20],[-160,-110],[-30,-160],[130,-95],[210,35],[105,135],[-90,130]],'#71945C',C.ink,5);line(-200,20,190,25,'#D8D89E',5);for(let i=0;i<9;i++){line(-130+i*38,18, -100+i*34,-80+(i%3)*15,'#B6C78B',2);}c.restore();}
+function drawScene(t,st){
+  const scene=Math.min(7,Math.floor(t/11.25)),u=(t-scene*11.25)/11.25,fadeIn=smooth(0,.8,u);
+  c.save();c.globalAlpha=fadeIn;
+  if(scene===0){
+    bg('#E8DCC2','#C6C9A2');sun(520,170,55);
+    tree(340,770,1.12);
+    cloud(150,250,.65,.75);
+    text(st,'LOOK AT A TREE.',W/2,100,38,C.deep);
+    // Gentle wind moves the canopy, camera pushes in.
+    c.globalAlpha*=.22;for(let i=0;i<5;i++)line(70,430+i*38,220+20*Math.sin(t+i),430+i*38,'#F7F0D9',4);
+  }
+  if(scene===1){
+    bg('#D9E2D0','#B6C58D');soil();groundLine();tree(340,785,.9,{roots:true});roots();
+    text(st,'IT STARTS UNDERGROUND',W/2,100,32,C.deep);
+    for(let i=0;i<18;i++){const p=(u*.9+i/18)%1;particle(110+(i*71)%460,880+p*270,5,.25+.7*p);}
+    waterPath(t,1120,820,340,9);
+  }
+  if(scene===2){
+    bg('#D8E8E1','#E7DCC2');soil();groundLine();
+    // Trunk cutaway with visible xylem channels.
+    rr(230,310,215,510,75,'#8D694C',C.ink,6);
+    rr(260,340,155,455,55,'#B88A60','#684D3B',3);
+    for(let i=0;i<7;i++){c.beginPath();c.moveTo(275+i*20,760);c.bezierCurveTo(260+i*19,600,290+i*17,490,275+i*20,365);c.strokeStyle=i%2?'#6FAFC0':'#A7D4D0';c.lineWidth=7;c.stroke();}
+    for(let i=0;i<14;i++){const p=(u*.9+i/14)%1;particle(275+(i%7)*20+Math.sin(i)*4,lerp(750,365,p),7,.9);}
+    tree(340,335,.42);
+    text(st,'UPWARD. THROUGH THE TRUNK.',W/2,120,31,C.deep);
+  }
+  if(scene===3){
+    bg('#BBD6C8','#E5E0C9');leafMacro(t);
+    text(st,'THOUSANDS OF TINY DOORS',W/2,130,30,C.deep);
+    // Two guard cells frame the pore; vapour escapes in rising ribbons.
+    for(let i=0;i<6;i++){const x=190+i*58,y=650+Math.sin(i*2)*20;ellipse(x-12,y,17,34,'#A9C58B',C.ink,2);ellipse(x+12,y,17,34,'#A9C58B',C.ink,2);rr(x-4,y-19,8,38,4,'#395B4A',null);for(let j=0;j<4;j++){const p=(u*.9+j/4+i*.07)%1;particle(x+Math.sin(p*5+i)*9,y-70-p*150,5,.8);}}
+  }
+  if(scene===4){
+    bg('#E2E5D0','#C1D4B2');sun(540,170,48);tree(340,780,1.05,{roots:true});soil();groundLine();roots();
+    text(st,'A LIVING WATER PUMP',W/2,100,34,C.deep);
+    for(let i=0;i<20;i++){const p=(u*.75+i/20)%1;const x=305+Math.sin(p*5+i)*70;particle(x,760-p*480,5,.85);}
+  }
+  if(scene===5){
+    bg('#B9D5D2','#DCE3C7');sun(540,155,42);
+    for(let i=0;i<9;i++){const x=35+i*76;tree(x,805,.48+(i%3)*.08);for(let j=0;j<4;j++){const p=(u*.35+j/4+i*.08)%1;particle(x+Math.sin(p*5+j)*20,600-p*330,4,.7);}}
+    cloud(240,300,1.0,.92);cloud(420,260,1.1,.95);cloud(560,340,.75,.8);
+    text(st,'A FOREST, WORKING TOGETHER',W/2,100,29,C.deep);
+  }
+  if(scene===6){
+    bg('#829FA0','#D2D9C4');for(let i=0;i<7;i++)tree(40+i*100,820,.52);
+    cloud(160,340,1.25,.95);cloud(340,270,1.5,1);cloud(540,350,1.1,.95);
+    for(let i=0;i<35;i++){const p=(u*.22+i/35)%1;particle(80+(i*53)%520,500-p*300,4,.45);}
+    text(st,'FORESTS CAN HELP SHAPE RAINFALL',W/2,110,27,'#F8F0DC');
+    // Moist air meets cooling air: a restrained cloud-ribbon visual.
+    for(let i=0;i<4;i++){const y=430+i*42;line(50,y,610,y+Math.sin(t+i)*12,'#D9ECE1',3);}
+  }
+  if(scene===7){
+    bg('#718D91','#A9B8A0');for(let i=0;i<7;i++)tree(35+i*100,820,.54);
+    cloud(170,280,1.2,.9);cloud(360,240,1.5,1);cloud(550,300,1.1,.9);
+    // Rain falls in deterministic diagonal strokes.
+    for(let i=0;i<70;i++){const x=(i*83)%W,y=(i*137+t*115)%900;line(x,y,x-10,y+25,'#C6E4E5',2.5);}
+    text(st,'THE FOREST IS PART OF THE WATER CYCLE',W/2,104,24,'#FFF5DE');
+    if(u>.62){c.fillStyle='rgba(28,51,47,.25)';c.fillRect(0,0,W,H);text(st,'THE QUIETEST THINGS CAN HAVE\nTHE BIGGEST INFLUENCE.',W/2,570,29,'#FFF5DE');}
+  }
+  c.restore();
+}
+stage.start((t,st)=>{
+  W=st.W/1.6;H=st.H/1.6;
+  c.save();c.scale(1.6,1.6);
+  const zoom=1.015+.035*Math.sin(t*.12);
+  st.useCamera({zoom,t},()=>drawScene(t,st));
+  // Subtle fixed paper grain, deterministic and intentionally low contrast.
+  c.globalAlpha=.055;
+  const rng=createRng(443);for(let i=0;i<500;i++){const x=rng()*W,y=rng()*H;c.fillStyle=i%2?'#fff':'#352d25';c.fillRect(x,y,1.2,1.2);}
+  c.restore();
+});
+</script>
+</body>
+</html>

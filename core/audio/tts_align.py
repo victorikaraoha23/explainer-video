@@ -160,10 +160,10 @@ def estimate_word_timings(text: str, duration: float) -> list:
     Weight by token length and reserve small pauses at punctuation.
     """
     import re
-    tokens = re.findall(r"\\S+", text.strip())
+    tokens = re.findall(r"\S+", text.strip())
     if not tokens:
         return []
-    weights = [max(1, len(re.sub(r"[^\\w']", "", token))) for token in tokens]
+    weights = [max(1, len(re.sub(r"[^\w']", "", token))) for token in tokens]
     pauses = [0.10 if token.endswith((".", "!", "?", ";", ":")) else 0.035 if token.endswith(",") else 0.0 for token in tokens]
     total = sum(weights) + sum(pauses) * 12
     cursor = 0.0

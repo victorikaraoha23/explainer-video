@@ -63,6 +63,9 @@ jobs:
           test -x "$CHROME_PATH"
           echo "CHROME_PATH=$CHROME_PATH" >> "$GITHUB_ENV"
 
+      - name: Test direct Workers AI image decoding
+        run: python core/tests/test_visual_asset_cache.py
+
       - name: Generate artwork directly through Cloudflare Workers AI
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_IMAGE_API_TOKEN }}

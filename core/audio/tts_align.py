@@ -15,6 +15,8 @@ import shutil
 import subprocess
 import tempfile
 import base64
+import re
+import wave
 import urllib.error
 import urllib.request
 
@@ -212,8 +214,23 @@ def synthesize_gemini_tts(text: str, out_wav: str, api_key: str, model_id: str, 
     if not audio_part or not audio_part.get("data"):
         raise RuntimeError("Gemini TTS returned no audio data")
     audio_bytes = base64.b64decode(audio_part["data"])
-    with open(out_wav, "wb") as f:
-        f.write(audio_bytes)
+    mime_type = audio_part.get("mimeType") or audio_part.get("mime_type") or ""
+    # Gemini commonly returns raw 16-bit little-endian PCM (for example,
+    # audio/L16;codec=pcm;rate=24000), not a RIFF/WAV container.
+    # Preserve an existing WAV response; otherwise wrap PCM in a valid WAV.
+    if audio_bytes[:4] == b"RIFF":
+        with open(out_wav, "wb") as f:
+            f.write(audio_bytes)
+    else:
+        rate_match = re.search(r"(?:^|;)\\s*rate=(\\d+)", mime_type, re.IGNORECASE)
+        sample_rate = int(rate_match.group(1)) if rate_match else 24000
+        if len(audio_bytes) % 2:
+            raise RuntimeError(f"Gemini returned odd-length PCM data ({len(audio_bytes)} bytes; mimeType={mime_type!r})")
+        with wave.open(out_wav, "wb") as wav_file:
+            wav_file.setnchannels(1)
+            wav_file.setsampwidth(2)
+            wav_file.setframerate(sample_rate)
+            wav_file.writeframes(audio_bytes)
     duration = probe_duration(out_wav)
     return estimate_word_timings(text, duration)
 

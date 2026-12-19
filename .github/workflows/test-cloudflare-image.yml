@@ -52,7 +52,7 @@ jobs:
               // On a moderation rejection, make the character explicitly adult and fully clothed.
               const attemptPrompt = attempt === 1 ? prompt : [
                 prompt,
-                "The person depicted is an adult woman aged 25, fully clothed in ordinary sleepwear, sitting upright. Non-sexual domestic scene, no nudity, no suggestive framing."
+                "The subject is an adult woman aged 25, fully clothed in a modest long-sleeved top, seated at a desk in an ordinary domestic setting. Non-sexual editorial illustration, no nudity, no suggestive framing."
               ].join("\\n\\n");
               const response = await fetch(endpoint + "/generate", {
                 method:"POST",

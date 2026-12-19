@@ -17,6 +17,7 @@ import tempfile
 import base64
 import re
 import wave
+import sys
 import urllib.error
 import urllib.request
 
@@ -261,13 +262,36 @@ def generate_voiceover(text: str, out_wav: str, out_json: str = None, out_srt: s
         with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tf:
             tmp_wav = tf.name
         try:
-            words = synthesize_gemini_tts(text, tmp_wav, api_key, model_id, voice_name, style)
-            subprocess.run([
-                "ffmpeg", "-y", "-i", tmp_wav, "-ar", "48000", "-ac", "2", out_wav
-            ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            dur = probe_duration(out_wav)
-            words = estimate_word_timings(text, dur)
-            cues = group_words_to_cues(words)
+            try:
+                words = synthesize_gemini_tts(text, tmp_wav, api_key, model_id, voice_name, style)
+                subprocess.run([
+                    "ffmpeg", "-y", "-i", tmp_wav, "-ar", "48000", "-ac", "2", out_wav
+                ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                dur = probe_duration(out_wav)
+                words = estimate_word_timings(text, dur)
+                cues = group_words_to_cues(words)
+            except RuntimeError as exc:
+                # Free-tier Gemini quotas are easy to exhaust during repeated CI renders.
+                # Fall back only for quota/rate-limit responses; auth and model errors stay fatal.
+                message = str(exc)
+                if "429" not in message and "RESOURCE_EXHAUSTED" not in message:
+                    raise
+                print(f"WARNING: Gemini TTS quota/rate limit reached; falling back to edge-tts: {message[:500]}", file=sys.stderr)
+                with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as edge_file:
+                    edge_mp3 = edge_file.name
+                try:
+                    words, sentences = asyncio.run(synthesize_edge_tts(text, chosen_voice, rate, edge_mp3))
+                    if os.path.getsize(edge_mp3) <= 512:
+                        raise RuntimeError("edge-tts fallback returned an empty audio stream")
+                    subprocess.run([
+                        "ffmpeg", "-y", "-i", edge_mp3, "-ar", "48000", "-ac", "2", out_wav
+                    ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    dur = probe_duration(out_wav)
+                    cues = group_words_to_cues(words) if words else sentences
+                    engine_used = "edge-tts-fallback"
+                finally:
+                    if os.path.exists(edge_mp3):
+                        os.unlink(edge_mp3)
         finally:
             if os.path.exists(tmp_wav):
                 os.unlink(tmp_wav)
@@ -296,7 +320,7 @@ def generate_voiceover(text: str, out_wav: str, out_json: str = None, out_srt: s
 
     payload = {
         "engine": engine_used,
-        "voice": os.environ.get("GEMINI_TTS_VOICE", chosen_voice) if provider == "gemini" else chosen_voice,
+        "voice": os.environ.get("GEMINI_TTS_VOICE", chosen_voice) if engine_used == "gemini" else chosen_voice,
         "duration": round(dur, 3),
         "cues": cues,
         "words": words,

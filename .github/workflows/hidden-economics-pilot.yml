@@ -65,7 +65,7 @@ jobs:
           test -x "$CHROME_PATH"
           echo "CHROME_PATH=$CHROME_PATH" >> "$GITHUB_ENV"
 
-      - name: Test direct Workers AI image decoding
+      - name: Test Worker image validation
         run: python core/tests/test_visual_asset_cache.py
 
       - name: Generate artwork through existing Cloudflare Worker

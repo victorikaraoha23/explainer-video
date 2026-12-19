@@ -23,10 +23,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      TTS_PROVIDER: elevenlabs
-      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
-      ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
-      ELEVENLABS_MODEL_ID: eleven_v4
+      TTS_PROVIDER: gemini
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_TTS_VOICE: Kore
+      GEMINI_TTS_MODEL: gemini-3.8-flash-tts
+      GEMINI_TTS_STYLE: "Cinematic human storyteller; emotionally expressive, natural conversational cadence; build curiosity, then suspense and urgency, intimate quiet delivery at the reveal, finish with wonder; varied pacing and realistic pauses; never robotic or flat."
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -47,12 +48,12 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           python -m pip install numpy scipy pillow edge-tts
-      - name: Validate ElevenLabs credentials
+      - name: Validate Gemini AI Studio credentials
         shell: bash
         run: |
           set -euo pipefail
-          if [ -z "${ELEVENLABS_API_KEY:-}" ]; then
-            echo "::error::Add ELEVENLABS_API_KEY under repository Settings > Secrets and variables > Actions."
+          if [ -z "${GEMINI_API_KEY:-}" ]; then
+            echo "::error::Add GEMINI_API_KEY under repository Settings > Secrets and variables > Actions."
             exit 1
           fi
       - name: Install Chromium

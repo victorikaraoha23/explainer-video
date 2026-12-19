@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "id": "why-supermarkets-want-you-to-get-lost",
+  "title": "Why Supermarkets Want You to Get Lost",
+  "aspect": "9:16",
+  "lang": "en",
+  "bgm": "editorial_pulse",
+  "narration": "You came in for milk. But milk is at the back. Bread is across the store. Eggs are somewhere else. So you walk past shelf after shelf of products you didn't plan to buy. That's the design. Supermarkets use product placement and end-of-aisle displays to put more items in your path. The more products you notice, the more chances the store has to turn a quick trip into a bigger basket.",
+  "events": [
+    {
+      "t": 2.5,
+      "sfx": "paper_flip"
+    },
+    {
+      "t": 10.2,
+      "sfx": "whoosh"
+    },
+    {
+      "t": 20.2,
+      "sfx": "pop"
+    }
+  ],
+  "scenes": [
+    {
+      "title": "You came for milk",
+      "spec": "production/visual-system/examples/supermarket-essentials.json"
+    },
+    {
+      "title": "The long way round",
+      "spec": "production/visual-system/examples/supermarket-route.json"
+    },
+    {
+      "title": "More chances to buy",
+      "spec": "production/visual-system/examples/supermarket-basket.json"
+    }
+  ]
+}

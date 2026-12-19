@@ -62,7 +62,7 @@ jobs:
           CHROME_PATH="$(node --input-type=module -e 'import { chromium } from "playwright-core"; console.log(chromium.executablePath())')"
           test -x "$CHROME_PATH"
           echo "CHROME_PATH=$CHROME_PATH" >> "$GITHUB_ENV"
-      - name: Render original portrait film with ElevenLabs v4, captions and QA
+      - name: Render original portrait film with Gemini 3.8 TTS, captions and QA
         run: |
           mkdir -p artifacts
           node core/build-film.mjs pilots/ai-woke-up --aspect 9:16 --fps 30 --out artifacts/what-if-every-ai-woke-up.mp4 --poster artifacts/ai-woke-up-poster.webp

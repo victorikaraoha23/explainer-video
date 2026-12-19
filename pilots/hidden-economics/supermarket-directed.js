@@ -161,7 +161,7 @@ function renderShot(ctx,stage,time,W,H){
 
 export function createSupermarketPaperCutout(stage){
   const narration="Need milk? In some supermarkets, the dairy aisle is near the back. That means a quick trip can take you past rows of other products first. And that route matters. Every shelf is another chance for something to catch your eye. End-of-aisle displays are especially visible, and research finds their position can affect sales. But the layout doesn't control your choices. It creates opportunities. So next time you go in for one thing, notice the path the store takes you on.";
-  const events=[{t:2.4,sfx:"paper_flip"},{t:4.25,sfx:"whoosh"},{t:9.5,sfx:"paper_flip"},{t:13.55,sfx:"whoosh"},{t:20.8,sfx:"soft_pop"},{t:27.3,sfx:"chime"}];
+  const events=[{t:2.4,sfx:"paper_flip"},{t:4.25,sfx:"whoosh"},{t:9.5,sfx:"paper_flip"},{t:13.55,sfx:"whoosh"},{t:20.8,sfx:"pop"},{t:27.3,sfx:"chime"}];
   stage.meta.duration=DURATION;
   stage.meta.id="why-supermarkets-put-milk-at-the-back";
   stage.meta.title="Why Supermarkets Put Milk at the Back";

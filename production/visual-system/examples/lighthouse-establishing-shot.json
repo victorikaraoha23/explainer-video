@@ -1,0 +1,41 @@
+{
+  "schemaVersion": 1,
+  "id": "lighthouse-establishing-shot",
+  "styleId": "teded-editorial-cutout",
+  "aspect": "9:16",
+  "duration": 8,
+  "background": "#101a2a",
+  "camera": {
+    "from": {
+      "x": 0,
+      "y": 0,
+      "zoom": 1
+    },
+    "to": {
+      "x": 12,
+      "y": -8,
+      "zoom": 1.06
+    },
+    "easing": "easeInOutCubic"
+  },
+  "layers": [
+    {
+      "id": "distant-coast",
+      "asset": "assets/visual/lighthouse-that-forgot-the-sea/01-coast-at-dusk.jpg",
+      "x": 540,
+      "y": 960,
+      "width": 1080,
+      "height": 1920,
+      "depth": 0.15,
+      "fit": "cover",
+      "behavior": [
+        {
+          "type": "drift",
+          "start": 0,
+          "end": 8,
+          "amplitude": 8
+        }
+      ]
+    }
+  ]
+}

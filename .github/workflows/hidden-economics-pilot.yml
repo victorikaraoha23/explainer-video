@@ -77,7 +77,7 @@ jobs:
           python core/scripts/prepare_visual_assets.py \
             --prompts production/visual-system/assets/supermarket-pilot-prompts.json \
             --output assets/visual/hidden-economics \
-            --manifest artifacts/asset-manifest.json \\
+            --manifest artifacts/asset-manifest.json \
             --endpoint https://animation-image-generator.victorikaraoha23.workers.dev
 
       - name: Run scene specification tests

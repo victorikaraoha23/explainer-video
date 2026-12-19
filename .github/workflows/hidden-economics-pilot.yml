@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   render:
-    name: Render native paper-cut 30-second vertical pilot
+    name: Render refined paper-cut gait and cart-motion pilot
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

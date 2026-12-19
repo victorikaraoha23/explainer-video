@@ -35,7 +35,7 @@
     {
       "id": "headline",
       "type": "text",
-      "text": "YOU CAME FOR MILK.",
+      "text": "WHY IS THE MILK SO FAR AWAY?",
       "x": 540,
       "y": 300,
       "depth": 0.9,
@@ -48,7 +48,7 @@
     {
       "id": "subhead",
       "type": "text",
-      "text": "So why is it at the back?",
+      "text": "Staples can sit deep in the store.",
       "x": 540,
       "y": 390,
       "depth": 0.9,
@@ -93,7 +93,7 @@
     {
       "id": "scene-note",
       "type": "text",
-      "text": "THE ESSENTIALS ARE SPREAD OUT.",
+      "text": "THE ROUTE EXPOSES YOU TO MORE SHELVES.",
       "x": 540,
       "y": 1520,
       "depth": 0.9,

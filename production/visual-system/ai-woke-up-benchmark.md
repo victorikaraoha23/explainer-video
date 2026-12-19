@@ -1,51 +1,53 @@
-# Visual Benchmark Storyboard — What If Every AI Woke Up?
+# Visual Benchmark Storyboard — The Lighthouse That Forgot the Sea
 
-**Benchmark duration:** 18 seconds  
-**Format:** 9:16, 1080×1920, 30 FPS  
-**Style:** Original cinematic editorial cutout; see [STYLE_BIBLE.md](STYLE_BIBLE.md).  
-**Audio/captions:** Reuse the current approved Gemini narration and caption pipeline unchanged.
+**Format:** 9:16 portrait, 1080×1920, 30 FPS  
+**Target film:** 90 seconds  
+**Style:** Original cinematic editorial cutout illustration with layered environments, matte pigment, fine irregular ink contours and deliberate 2.5D camera movement.  
+**Content constraints:** Landscape, architecture, weather, light and objects only. No human characters, no faces, no bodies, no animals. This is a deliberate story redesign, not a moderation workaround loop.
 
-## Narrative excerpt
+## New story
 
-“Imagine this. It's 2:17 in the morning. Your phone lights up. Then your laptop. Then the smart speaker across the room. Every AI assistant on Earth has sent the same message. Not a greeting. Not an update. Just five words. We need to talk.”
+At the edge of a restless sea stood a lighthouse that had guided ships home for a hundred years. Every night, its great golden eye swept across the waves. Then, on the darkest night of winter, the light went out.
 
-## Continuity lock
+The keeper's cottage was empty. The village windows went dark. The lighthouse tried its old gears, its brass switches, its great glass lens—but nothing worked. Out beyond the headland, the sea disappeared into the storm.
 
-One protagonist: a teenage girl, around 16–17, with a distinctive dark curly hair silhouette, warm brown skin, oversized muted-indigo sleep shirt and consistent facial proportions. Her bedroom is a lived-in, illustrated room with a window, bedside table, desk, laptop, smart speaker, books, curtains and small personal details. Do not change her appearance or room layout between shots.
+Then something strange happened. Along the shore, tiny golden lights began to appear: one in a tide pool, another beneath an arch of rock, then dozens more, tracing a glowing path around the coast. They were not bright enough to guide a ship. But together, they showed the lighthouse where to look.
 
-The city outside is quiet and layered: distant apartment blocks, middle-distance rooftops, nearer window frames and silhouettes. Night palette uses deep indigo and muted teal with warm amber window accents. Cyan device light is a restrained accent.
+Deep inside the lantern room, one last spark caught the edge of the great lens. The glass gathered the scattered lights, held them, and turned them into a single beam. It swept across the water again.
 
-## Shot list
+By morning, the storm had passed. The lighthouse still stood above the sea—not because it had never gone dark, but because even a small light can find its way back when other lights are waiting.
 
-| Time | Shot / composition | Action and emotional purpose |
+## Five benchmark frames
+
+| Time | Shot | Visual action |
 |---|---|---|
-| 0–3s | **Establishing wide:** sleeping city seen through a bedroom window; foreground curtain and window frame, room and protagonist in midground, layered city beyond. | Slow, deliberate push toward one lit apartment. Establishes place, time and isolation. |
-| 3–6s | **Medium:** protagonist asleep in bed; bedside phone illuminates with a sudden cool glow. | Phone vibrates; light travels across blanket, face and wall. She stirs but has not fully woken. |
-| 6–9s | **Detail montage:** phone screen wakes, laptop lid/screen glows on desk, smart speaker ring illuminates. | Three distinct physical actions, linked by a visual rhythm. No floating UI panels or abstract network graphics. |
-| 9–13s | **Character close-up:** she sits up and looks from the phone toward the laptop and speaker. | Expression shifts from confusion to unease. Device light and warm bedside lamp create contrasting cut-shape shadows. |
-| 13–18s | **Over-shoulder close-up:** phone in her hand; message appears: “WE NEED TO TALK.” Her reflected eyes are visible in the glass. | Hold the reveal. The phone is a real prop in a designed environment, not a floating text card. |
+| 0–18s | **The lonely lighthouse** | Slow aerial push toward the lighthouse above a vast, layered coastline at blue hour. Establish scale, isolation and the old golden beam. |
+| 18–36s | **The light goes out** | Move into the lantern room. The Fresnel lens dims; brass mechanisms stop; the sea beyond the windows vanishes into storm. |
+| 36–54s | **A chain of lights appears** | Travel along the coast as tiny golden lights appear in tide pools and sheltered coves, gradually forming a path toward the headland. |
+| 54–72s | **The light returns** | Return to the lantern room. A spark catches; the lens gathers the scattered glow and sends a strong beam through clearing clouds. |
+| 72–90s | **The coast at sunrise** | Pull back to the full coastline at dawn. The lighthouse stands steady; the sea reflects the returning gold. End on a quiet hopeful hold. |
 
-## Required storyboard frames
+## Visual continuity lock
 
-Create five approved keyframes matching the shots above before building animation. The same character and bedroom must be recognisable in every relevant frame. Each frame must have a clear focal point and protected caption-safe region.
+- One lighthouse throughout: tall cylindrical white stone tower, dark slate lantern roof, warm brass-and-glass Fresnel lens.
+- One coastline throughout: rugged slate cliffs, windswept grass, sheltered tide pools, small distant village, dark teal sea.
+- Palette: deep indigo, slate blue, muted teal, sage, warm amber and restrained peach at sunrise.
+- The golden light is the story's visual motif. Its intensity and direction must evolve with the narrative.
+- No captions, logos, lettering or generated typography in images. Keep the lower 22% visually quiet for subtitles.
+- No people, faces, bodies or animals in any frame.
 
-## Animation direction
+## Motion direction
 
-- Camera: slow push through window to room; controlled cut to phone; motivated inserts; over-shoulder reveal.
-- Character: subtle breathing while asleep, small head movement, wake-up flinch, sit-up, eye-line shift, hand reaches for phone.
-- Environment: curtain moves slightly, city window lights remain stable, bedside lamp flicker is not used, laptop glow blooms softly, phone light casts a defined illustrated shape.
-- Props: phone vibration has restrained physical movement; laptop screen opens or wakes with a plausible action; speaker ring activates.
-- Parallax: window frame/curtain foreground, protagonist/bed and furniture midground, city skyline background.
-- Transitions: use match cuts or motivated light/sound transitions, not random glitches.
+- Use layered parallax: foreground grasses and rocks, middle-ground lighthouse/cliffs, distant sea/sky.
+- Camera movement must be motivated: push in, descend into lantern room, track along shore, return to lens, pull back at dawn.
+- Animate clouds, sea and light with restrained directional motion; avoid random particle effects and generic glitch transitions.
+- Each shot must read clearly without narration and preserve the same geography and lighthouse design.
 
-## Review checklist
+## Acceptance checklist
 
-- [ ] Character identity and wardrobe are consistent.
-- [ ] Bedroom layout and prop positions are consistent.
-- [ ] Each shot communicates its narration without captions.
-- [ ] Art uses cut-paper illustration, pigment shapes and ink contours.
-- [ ] At least three depth planes are visible where composition permits.
-- [ ] Every movement has a physical or emotional motivation.
-- [ ] No generic dashboards, neon wireframes, floating UI cards or primitive-only scenes.
-- [ ] Captions remain readable and unobstructed.
-- [ ] Full 18-second playback feels like one directed sequence, not disconnected generated images.
+- [ ] Lighthouse architecture and coastline are recognisably consistent across all five frames.
+- [ ] The five images tell the story in order without requiring text.
+- [ ] Editorial cut-paper art direction is visible, not generic vector art or glossy 3D.
+- [ ] Strong foreground, midground and background separation.
+- [ ] Golden light has a clear narrative progression: steady, extinguished, rediscovered, restored.
+- [ ] Lower caption-safe region remains uncluttered.

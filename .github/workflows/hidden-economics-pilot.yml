@@ -9,7 +9,6 @@ on:
       - "core/runtime/scene-spec.js"
       - "core/runtime/scene-sequence.js"
       - "core/tests/scene-spec.test.mjs"
-      - "core/tests/test_visual_asset_cache.py"
       - "core/scripts/**"
       - "production/visual-system/scene-spec.schema.json"
       - "core/build-film.mjs"
@@ -20,11 +19,6 @@ on:
       - ".github/workflows/hidden-economics-pilot.yml"
   workflow_dispatch:
     inputs:
-      force_regenerate:
-        description: "Generate fresh immutable artwork versions instead of reusing R2 cache"
-        required: false
-        default: false
-        type: boolean
 
 permissions:
   contents: read

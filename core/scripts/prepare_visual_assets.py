@@ -102,5 +102,5 @@ if __name__ == "__main__":
     parser.add_argument("--prompts", required=True)
     parser.add_argument("--output", required=True)
     parser.add_argument("--manifest", required=True)
-    parser.add_argument("--endpoint", default="https://animation-image-generator.victorikaraoha23.workers.dev")
+    parser.add_argument("--endpoint", default="https://animation-assets.agentschat.space")
     prepare(parser.parse_args())

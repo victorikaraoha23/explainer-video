@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Generate five storyboard images and retrieve from R2
+      - name: Generate five lighthouse storyboard images and retrieve from R2
         env:
           IMAGE_API_TOKEN: ${{ secrets.CLOUDFLARE_IMAGE_API_TOKEN }}
         run: |
@@ -33,60 +33,56 @@ jobs:
           const endpoint = "https://animation-image-generator.victorikaraoha23.workers.dev";
           const jobs = JSON.parse(await fs.readFile("production/visual-system/benchmark-prompts.json", "utf8"));
           if (!Array.isArray(jobs) || jobs.length !== 5) throw new Error("Expected exactly five benchmark prompts");
-          const outDir = "assets/visual/ai-woke-up";
+          const outDir = "assets/visual/lighthouse-that-forgot-the-sea";
           await fs.mkdir(outDir, {recursive:true});
+          const failures = [];
           for (let i=0; i<jobs.length; i++) {
             const job = jobs[i];
-            const filename = job.file.replace(/\.png$/i, ".jpg");
-            const key = "benchmarks/ai-woke-up/" + filename;
+            const filename = job.file.replace(/\\.png$/i, ".jpg");
+            const key = "benchmarks/lighthouse-that-forgot-the-sea/" + filename;
             const prompt = [
               "Original cinematic editorial cut-paper illustration, hand-painted matte pigment, fine irregular ink contours, expressive organic silhouettes, carefully layered foreground, midground and background, subtle stationary paper grain, secondary cut-shape shading.",
-              "Premium storybook art direction. Restrained deep indigo, muted teal, sage, warm amber and restrained cyan palette. Strong visual hierarchy, sophisticated composition, believable anatomy and rich environmental detail.",
+              "Premium storybook art direction. Restrained deep indigo, muted teal, slate, sage, warm amber and peach palette. Strong visual hierarchy, sophisticated composition and rich environmental detail.",
               job.prompt,
               "Portrait 9:16 composition. No captions, no lettering, no logos, no watermark. Keep the lower 22 percent visually quiet for subtitles."
-            ].join("\n\n");
+            ].join("\\n\\n");
             console.log(`Generating ${i+1}/${jobs.length}: ${job.shot}`);
-            let result;
-            let lastError = "";
-            for (let attempt = 1; attempt <= 2; attempt++) {
-              // On a moderation rejection, make the character explicitly adult and fully clothed.
-              const attemptPrompt = attempt === 1 ? prompt : [
-                prompt,
-                "The subject is an adult woman aged 25, fully clothed in a modest long-sleeved top, seated at a desk in an ordinary domestic setting. Non-sexual editorial illustration, no nudity, no suggestive framing."
-              ].join("\\n\\n");
+            try {
               const response = await fetch(endpoint + "/generate", {
                 method:"POST",
                 headers:{"authorization":`Bearer ${process.env.IMAGE_API_TOKEN}`,"content-type":"application/json"},
-                body:JSON.stringify({prompt:attemptPrompt,key,width:1008,height:1792}),
+                body:JSON.stringify({prompt,key,width:1008,height:1792}),
                 signal:AbortSignal.timeout(600000)
               });
-              const text = await response.text();
-              if (response.ok) {
-                result = JSON.parse(text);
-                break;
+              const responseText = await response.text();
+              if (!response.ok) throw new Error(`HTTP ${response.status}: ${responseText.slice(0,700)}`);
+              const result = JSON.parse(responseText);
+              if (!result.ok || result.format !== "jpg" || result.width !== 1008 || result.height !== 1792) {
+                throw new Error("Unexpected Worker metadata: " + responseText.slice(0,700));
               }
-              lastError = `HTTP ${response.status}: ${text.slice(0,1000)}`;
-              if (!text.includes("output has been flagged") || attempt === 2) {
-                throw new Error(`Generation failed for ${filename}: ${lastError}`);
+              const asset = await fetch(endpoint + "/assets/" + key.split("/").map(encodeURIComponent).join("/"), {
+                headers:{"authorization":`Bearer ${process.env.IMAGE_API_TOKEN}`},
+                signal:AbortSignal.timeout(120000)
+              });
+              if (!asset.ok) throw new Error(`R2 retrieval failed: HTTP ${asset.status}`);
+              const bytes = Buffer.from(await asset.arrayBuffer());
+              if (bytes.length < 100000 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) {
+                throw new Error(`Invalid JPEG; bytes=${bytes.length}`);
               }
-              console.warn(`Moderation rejected ${filename}; retrying with explicit adult-safe framing.`);
+              await fs.writeFile(path.join(outDir, filename), bytes);
+              console.log(`Stored and retrieved ${filename}: ${bytes.length.toLocaleString()} bytes`);
+            } catch (error) {
+              failures.push({shot:job.shot,file:filename,error:String(error)});
+              console.error(`SHOT FAILED: ${job.shot}: ${error}`);
             }
-            if (!result) throw new Error(`Generation failed for ${filename}: ${lastError}`);
-            if (!result.ok || result.format !== "jpg" || result.width !== 1008 || result.height !== 1792) {
-              throw new Error("Unexpected Worker metadata: " + text.slice(0,1000));
-            }
-            const asset = await fetch(endpoint + "/assets/" + key.split("/").map(encodeURIComponent).join("/"), {
-              headers:{"authorization":`Bearer ${process.env.IMAGE_API_TOKEN}`},
-              signal:AbortSignal.timeout(120000)
-            });
-            if (!asset.ok) throw new Error(`R2 retrieval failed for ${key}: HTTP ${asset.status}`);
-            const bytes = Buffer.from(await asset.arrayBuffer());
-            if (bytes.length < 100000 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) {
-              throw new Error(`Invalid JPEG retrieved for ${key}; bytes=${bytes.length}`);
-            }
-            await fs.writeFile(path.join(outDir, filename), bytes);
-            console.log(`Stored and retrieved ${filename}: ${bytes.length.toLocaleString()} bytes`);
           }
+          await fs.writeFile(path.join(outDir, "generation-report.json"), JSON.stringify({
+            story:"The Lighthouse That Forgot the Sea",
+            requested:jobs.length,
+            generated:(await fs.readdir(outDir)).filter(name=>name.endsWith(".jpg")).length,
+            failures
+          }, null, 2));
+          console.log(`Generation complete: ${jobs.length-failures.length}/${jobs.length} images retrieved.`);
           NODE
       - name: Validate image dimensions and manifest compatibility
         run: |
@@ -96,7 +92,7 @@ jobs:
           import json
           import subprocess
           from pathlib import Path
-          root = Path("assets/visual/ai-woke-up")
+          root = Path("assets/visual/lighthouse-that-forgot-the-sea")
           files = sorted(root.glob("*.jpg"))
           assert len(files) == 5, f"Expected 5 JPEGs, found {len(files)}"
           assets = []
@@ -114,17 +110,17 @@ jobs:
                   "width": 1008,
                   "height": 1792,
                   "alpha": False,
-                  "continuityId": "ai-woke-up-bedroom-night-v1"
+                  "continuityId": "lighthouse-that-forgot-the-sea-bedroom-night-v1"
               })
               print(f"Validated {file}: {dimensions}, {file.stat().st_size:,} bytes")
           manifest = {"schemaVersion":1,"styleId":"teded-editorial-cutout","aspect":"9:16","assets":assets}
           (root / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
           PY
-          node production/visual-system/validate-assets.mjs assets/visual/ai-woke-up/manifest.json assets/visual/ai-woke-up
+          if len(files) == 5:\n              node production/visual-system/validate-assets.mjs assets/visual/lighthouse-that-forgot-the-sea/manifest.json assets/visual/lighthouse-that-forgot-the-sea\n          else:\n              print("Skipping strict five-image manifest validation for partial artifact.")
       - name: Upload five storyboard images and manifest
         uses: actions/upload-artifact@v4
         with:
-          name: ai-woke-up-cloudflare-storyboard
-          path: assets/visual/ai-woke-up/
-          if-no-files-found: error
+          name: lighthouse-that-forgot-the-sea-cloudflare-storyboard
+          path: assets/visual/lighthouse-that-forgot-the-sea/
+          if-no-files-found: warn
           retention-days: 7

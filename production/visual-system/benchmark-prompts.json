@@ -1,0 +1,27 @@
+[
+  {
+    "file": "01-sleeping-city.png",
+    "shot": "Establishing wide",
+    "prompt": "A quiet city at 2:17 a.m. viewed from inside a teenager's bedroom through a large window. Foreground: softly illustrated curtain and window frame. Midground: cozy lived-in bedroom with sleeping teenage girl in bed, desk and warm bedside lamp. Background: layered apartment buildings with a few amber windows beneath an indigo night sky. Rich architectural and environmental detail, cinematic vertical composition, clear visual depth."
+  },
+  {
+    "file": "02-phone-wakes.png",
+    "shot": "Medium bedroom",
+    "prompt": "The same teenage girl, 16–17, warm brown skin, distinctive dark curly hair silhouette, oversized muted-indigo sleep shirt, asleep in bed in the same detailed bedroom. A smartphone on the bedside table suddenly lights up with restrained cool cyan light that paints a clear illustrated light shape across her cheek, blanket and wall. Detailed room, expressive character design, believable proportions, paper-cut editorial illustration."
+  },
+  {
+    "file": "03-devices-wake.png",
+    "shot": "Prop detail montage plate",
+    "prompt": "A richly illustrated editorial still life in the same bedroom: foreground smartphone glowing on bedside table, middle distance open laptop on a wooden desk waking with a cool screen glow, smart speaker on shelf with a thin illuminated ring. Books, plant, curtains and wall details establish a lived-in room. Three devices are clearly distinct and spatially arranged. No floating UI panels."
+  },
+  {
+    "file": "04-girl-wakes.png",
+    "shot": "Character close-up",
+    "prompt": "The same teenage girl with warm brown skin, dark curly hair silhouette and muted-indigo sleep shirt has just sat upright in bed, looking from the glowing phone toward the laptop and smart speaker. Her expression moves from sleepy confusion to unease. Detailed bedroom remains consistent, cyan device light contrasts with warm amber bedside lamp, layered illustrated shadows, close cinematic portrait framing."
+  },
+  {
+    "file": "05-message-reveal.png",
+    "shot": "Over-shoulder reveal",
+    "prompt": "Over-the-shoulder close-up of the same teenage girl holding the same smartphone in the same bedroom. Her reflected eyes are visible in the dark glass. The screen shows a simple blank notification panel with no readable text, leaving clear space for typography to be composited later. Her fingers grip the phone naturally. Carefully illustrated hand, phone and room details, suspenseful restrained lighting."
+  }
+]

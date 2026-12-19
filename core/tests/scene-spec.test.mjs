@@ -22,7 +22,7 @@ assert.ok(foregroundPlane.parallax > 1, "foreground plane must move at a distinc
 const foregroundSvg = fs.readFileSync(new URL("../../assets/visual/hidden-economics/supermarket-route-foreground.svg", import.meta.url), "utf8");
 assert.match(foregroundSvg, /<svg[^>]+viewBox="0 0 1080 1920"/, "foreground SVG must match the scene canvas");
 assert.match(foregroundSvg, /<linearGradient/, "foreground SVG must contain editable vector shading");
-assert.doesNotMatch(foregroundSvg, /<image\\b|https?:\\/\\//, "foreground SVG must not depend on external images or network resources");
+assert.doesNotMatch(foregroundSvg, /<image\\b|(?:href|xlink:href)=/, "foreground SVG must not depend on external images or network resources");
 
 const graphicBase = { schemaVersion: 1, id: "graphic-test", styleId: "vikara-economics-editorial", aspect: "9:16", duration: 8,
   background: "#F4EBDD", camera: { from: { x: 0, y: 0, zoom: 1 }, to: { x: 0, y: 0, zoom: 1 } } };

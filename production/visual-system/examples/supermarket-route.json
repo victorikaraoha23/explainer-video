@@ -826,6 +826,27 @@
         }
       ],
       "role": "environment"
+    },
+    {
+      "id": "foreground-shelf-endcaps",
+      "asset": "assets/visual/hidden-economics/supermarket-route-foreground.svg",
+      "x": 540,
+      "y": 960,
+      "width": 1080,
+      "height": 1920,
+      "depth": 0.94,
+      "parallax": 1.65,
+      "fit": "stretch",
+      "role": "bg_near",
+      "behavior": [
+        {
+          "type": "float",
+          "start": 0,
+          "end": 10,
+          "amplitude": 0.8,
+          "frequency": 0.35
+        }
+      ]
     }
   ]
 }

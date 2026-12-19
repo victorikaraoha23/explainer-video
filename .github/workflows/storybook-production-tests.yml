@@ -1,0 +1,43 @@
+name: Storybook Paper-Cut Production Tests
+
+on:
+  push:
+    branches:
+      - feature/layered-2.5d-animation
+    paths:
+      - "AGENTS.md"
+      - "docs/**"
+      - "skills/explainer-video/**"
+      - "styles/teded-editorial-cutout/**"
+      - "pilots/hidden-economics/**"
+      - "core/cli.mjs"
+      - "core/mcp/**"
+      - "core/scripts/build-catalog.mjs"
+      - "core/tests/**"
+      - "package.json"
+      - "package-lock.json"
+      - "plugin.json"
+      - ".github/workflows/storybook-production-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: storybook-production-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Run focused production regression suite
+        run: npm test

@@ -28,6 +28,7 @@ export async function renderExplainer({
   posterTime = null,
   posterWidth = 960,
   audioPath = null,
+  captions = [],
   browserInstance = null,
 } = {}) {
   const resolved = resolveTargetUrl(target, "", REPO_ROOT);
@@ -53,6 +54,11 @@ export async function renderExplainer({
     await page.waitForFunction(() => window.READY === true && typeof window.seekTo === "function", null, {
       timeout: 15000,
     });
+    if (Array.isArray(captions) && captions.length) {
+      await page.evaluate((cues) => {
+        if (window.STAGE && window.STAGE.meta) window.STAGE.meta.captions = cues;
+      }, captions);
+    }
 
     const pageMeta = await page.evaluate(() => ({
       duration: window.DUR || (window.EXPLAINER_META && window.EXPLAINER_META.duration) || 12,

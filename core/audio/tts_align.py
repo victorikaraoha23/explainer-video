@@ -14,6 +14,9 @@ import platform
 import shutil
 import subprocess
 import tempfile
+import base64
+import urllib.error
+import urllib.request
 
 
 DEFAULT_VOICES = {
@@ -151,15 +154,82 @@ def fallback_offline_tts(text: str, out_wav: str, lang: str) -> tuple:
     return dur, cues
 
 
+def elevenlabs_word_timings(alignment: dict) -> list:
+    chars = alignment.get("characters", [])
+    starts = alignment.get("character_start_times_seconds", [])
+    ends = alignment.get("character_end_times_seconds", [])
+    words, current = [], []
+    for ch, start, end in zip(chars, starts, ends):
+        if ch.isspace():
+            if current:
+                words.append({"text": "".join(x["ch"] for x in current),
+                              "start": current[0]["start"], "end": current[-1]["end"]})
+                current = []
+        else:
+            current.append({"ch": ch, "start": float(start), "end": float(end)})
+    if current:
+        words.append({"text": "".join(x["ch"] for x in current),
+                      "start": current[0]["start"], "end": current[-1]["end"]})
+    return words
+
+
+def synthesize_elevenlabs(text: str, out_mp3: str, voice_id: str, model_id: str) -> tuple:
+    api_key = os.environ.get("ELEVENLABS_API_KEY")
+    if not api_key:
+        raise RuntimeError("TTS_PROVIDER=elevenlabs requires ELEVENLABS_API_KEY")
+    payload = json.dumps({
+        "text": text,
+        "model_id": model_id,
+        "voice_settings": {"stability": 0.38, "similarity_boost": 0.78},
+        "apply_text_normalization": "auto",
+    }).encode("utf-8")
+    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps?output_format=mp3_44100_128"
+    req = urllib.request.Request(url, data=payload, headers={
+        "xi-api-key": api_key, "Content-Type": "application/json", "Accept": "application/json"
+    }, method="POST")
+    try:
+        with urllib.request.urlopen(req, timeout=180) as response:
+            result = json.loads(response.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:1200]
+        raise RuntimeError(f"ElevenLabs API error {exc.code}: {detail}") from exc
+    audio = result.get("audio_base64")
+    alignment = result.get("normalized_alignment") or result.get("alignment") or {}
+    if not audio:
+        raise RuntimeError("ElevenLabs returned no audio")
+    with open(out_mp3, "wb") as f:
+        f.write(base64.b64decode(audio))
+    words = elevenlabs_word_timings(alignment)
+    if not words:
+        raise RuntimeError("ElevenLabs returned no usable word timings")
+    return words
+
+
 def generate_voiceover(text: str, out_wav: str, out_json: str = None, out_srt: str = None, lang: str = "en", voice: str = None, rate: str = "+0%", force_offline: bool = False) -> dict:
     chosen_voice = voice or DEFAULT_VOICES.get(lang, DEFAULT_VOICES["en"])
     os.makedirs(os.path.dirname(os.path.abspath(out_wav)), exist_ok=True)
 
-    engine_used = "edge-tts"
+    provider = os.environ.get("TTS_PROVIDER", "edge").strip().lower()
+    engine_used = provider
     cues = []
     words = []
 
-    if not force_offline:
+    if provider == "elevenlabs":
+        with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as tf:
+            tmp_mp3 = tf.name
+        try:
+            voice_id = os.environ.get("ELEVENLABS_VOICE_ID", "JBFqnCBsd6RMkjVDRZzb")
+            model_id = os.environ.get("ELEVENLABS_MODEL_ID", "eleven_v4")
+            words = synthesize_elevenlabs(text, tmp_mp3, voice_id, model_id)
+            subprocess.run([
+                "ffmpeg", "-y", "-i", tmp_mp3, "-ar", "48000", "-ac", "2", out_wav
+            ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            dur = probe_duration(out_wav)
+            cues = group_words_to_cues(words)
+        finally:
+            if os.path.exists(tmp_mp3):
+                os.unlink(tmp_mp3)
+    elif not force_offline:
         with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as tf:
             tmp_mp3 = tf.name
         try:

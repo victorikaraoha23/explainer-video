@@ -1,0 +1,16 @@
+{
+  "project_id": "why-supermarkets-put-milk-at-the-back",
+  "script_version": "v2",
+  "timing_status": "provisional_until_gemini_tts_alignment",
+  "fps": 30,
+  "aspect_ratio": "9:16",
+  "target_duration": 30,
+  "beats": [
+    {"id":"B01","start":0.0,"end":4.2,"narration":"Need milk? In some supermarkets, the dairy aisle is near the back.","takeaway":"The desired item is visibly far from the entrance.","visual_event":"Shopper checks a short list at the entrance; the camera reveals milk at the far end of a deep aisle.","emotion":"curiosity","continues_action":false},
+    {"id":"B02","start":4.2,"end":8.5,"narration":"That means a quick trip can take you past rows of other products first.","takeaway":"The route creates exposure to many shelves.","visual_event":"A continuous tracking move follows shopper and cart along the aisle; foreground shelves pass between camera and subject.","emotion":"recognition","continues_action":true},
+    {"id":"B03","start":8.5,"end":13.5,"narration":"And that route matters. Every shelf is another chance for something to catch your eye.","takeaway":"Exposure gives merchandise a chance to attract attention.","visual_event":"Shopper passes a shelf; one bright package catches the eye; gaze shifts before body and cart continue moving.","emotion":"discovery","continues_action":true},
+    {"id":"B04","start":13.5,"end":18.5,"narration":"End-of-aisle displays are especially visible, and research finds their position can affect sales.","takeaway":"Aisle-end displays occupy prominent sightlines and placement matters.","visual_event":"Camera arcs around an actual aisle endcap; shoppers' sightline and display occupy a clean focal triangle.","emotion":"insight","continues_action":false},
+    {"id":"B05","start":18.5,"end":24.0,"narration":"But the layout doesn't control your choices. It creates opportunities.","takeaway":"Influence is not compulsion.","visual_event":"Shopper glances at a product, pauses, chooses not to take it, and resumes toward milk.","emotion":"agency","continues_action":true},
+    {"id":"B06","start":24.0,"end":30.0,"narration":"So next time you go in for one thing, notice the path the store takes you on.","takeaway":"Notice the designed route while retaining choice.","visual_event":"Shopper reaches dairy, lifts milk into cart; camera pulls back to reveal the route as a continuous path through the store.","emotion":"satisfying_reframe","continues_action":true}
+  ]
+}

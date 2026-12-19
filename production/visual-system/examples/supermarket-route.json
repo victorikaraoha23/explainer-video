@@ -112,34 +112,59 @@
     {
       "id": "shopper",
       "type": "circle",
-      "x": 230,
-      "y": 1530,
+      "x": 540,
+      "y": 1020,
       "depth": 0.98,
       "radius": 34,
       "fill": "#272849",
       "behavior": [
         {
-          "type": "moveX",
+          "type": "path",
           "start": 0.35,
-          "end": 4.8,
-          "from": -310,
-          "to": 300,
-          "easing": "easeInOutCubic"
-        },
-        {
-          "type": "moveY",
-          "start": 0.35,
-          "end": 4.8,
-          "from": 510,
-          "to": -510,
-          "easing": "easeInOutCubic"
+          "end": 8.8,
+          "easing": "easeInOutCubic",
+          "orient": false,
+          "points": [
+            [
+              -310,
+              510
+            ],
+            [
+              -310,
+              260
+            ],
+            [
+              300,
+              260
+            ],
+            [
+              300,
+              0
+            ],
+            [
+              -300,
+              0
+            ],
+            [
+              -300,
+              -260
+            ],
+            [
+              300,
+              -260
+            ],
+            [
+              300,
+              -510
+            ]
+          ]
         },
         {
           "type": "pulse",
-          "start": 0,
-          "end": 10,
-          "amplitude": 0.04,
-          "frequency": 0.8
+          "start": 0.35,
+          "end": 8.8,
+          "amplitude": 0.035,
+          "frequency": 1.1
         }
       ]
     },

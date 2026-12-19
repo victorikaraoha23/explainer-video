@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "lighthouse-shoreline-lights",
+  "styleId": "teded-editorial-cutout",
+  "aspect": "9:16",
+  "duration": 7,
+  "background": "#101a2a",
+  "camera": {
+    "from": { "x": -12, "y": 8, "zoom": 1.02 },
+    "to": { "x": 20, "y": -10, "zoom": 1.1 },
+    "easing": "easeOutCubic"
+  },
+  "layers": [{
+    "id": "golden-shoreline-lights",
+    "asset": "assets/visual/lighthouse-that-forgot-the-sea/03-lanterns-at-sea.jpg",
+    "x": 540,
+    "y": 960,
+    "width": 1080,
+    "height": 1920,
+    "depth": 0.55,
+    "fit": "cover",
+    "behavior": [
+      { "type": "float", "start": 0, "end": 7, "amplitude": 3, "frequency": 1.4 },
+      { "type": "pulse", "start": 1, "end": 7, "amplitude": 0.018, "frequency": 1.2 }
+    ]
+  }]
+}

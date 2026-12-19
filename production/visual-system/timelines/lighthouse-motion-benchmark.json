@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "lighthouse-motion-benchmark",
+  "title": "The Lighthouse That Forgot the Sea — Motion Benchmark",
+  "aspect": "9:16",
+  "lang": "en",
+  "bgm": "editorial_pulse",
+  "narration": "",
+  "events": [],
+  "scenes": [
+    { "title": "A lighthouse above the coast", "spec": "production/visual-system/examples/lighthouse-establishing-shot.json" },
+    { "title": "The light goes out", "spec": "production/visual-system/examples/lighthouse-storm-transition.json" },
+    { "title": "Lights along the shore", "spec": "production/visual-system/examples/lighthouse-shoreline-lights.json" }
+  ]
+}

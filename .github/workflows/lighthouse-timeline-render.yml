@@ -1,0 +1,121 @@
+name: Render Lighthouse Multi-Scene Motion Benchmark
+
+on:
+  push:
+    branches:
+      - integrate-scene-timeline
+    paths:
+      - "core/runtime/scene-sequence.js"
+      - "core/runtime/scene-spec.js"
+      - "core/render/render-video.mjs"
+      - "core/build-film.mjs"
+      - "core/tests/scene-sequence.test.mjs"
+      - "pilots/scene-timeline/**"
+      - "production/visual-system/examples/**"
+      - "production/visual-system/timelines/**"
+      - ".github/workflows/lighthouse-timeline-render.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "core/runtime/scene-sequence.js"
+      - "core/runtime/scene-spec.js"
+      - "core/tests/scene-sequence.test.mjs"
+      - "pilots/scene-timeline/**"
+      - "production/visual-system/examples/**"
+      - "production/visual-system/timelines/**"
+      - ".github/workflows/lighthouse-timeline-render.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lighthouse-timeline-render
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install Node dependencies
+        run: npm ci
+      - name: Install Python image dependency
+        run: python -m pip install --disable-pip-version-check pillow
+      - name: Install Chromium
+        run: |
+          ./node_modules/.bin/playwright-core install --with-deps chromium
+          CHROME_PATH="$(node --input-type=module -e 'import { chromium } from "playwright-core"; console.log(chromium.executablePath())')"
+          test -x "$CHROME_PATH"
+          echo "CHROME_PATH=$CHROME_PATH" >> "$GITHUB_ENV"
+      - name: Retrieve private benchmark images from R2
+        env:
+          IMAGE_API_TOKEN: ${{ secrets.CLOUDFLARE_IMAGE_API_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$IMAGE_API_TOKEN"
+          out="assets/visual/lighthouse-that-forgot-the-sea"
+          mkdir -p "$out"
+          for image in 01-coast-at-dusk.jpg 02-light-goes-out.jpg 03-lanterns-at-sea.jpg; do
+            curl --fail --silent --show-error \
+              -H "Authorization: Bearer $IMAGE_API_TOKEN" \
+              "https://animation-image-generator.victorikaraoha23.workers.dev/assets/benchmarks/lighthouse-that-forgot-the-sea/$image" \
+              -o "$out/$image"
+            test -s "$out/$image"
+          done
+      - name: Validate scene sequence
+        run: |
+          node core/tests/scene-spec.test.mjs
+          node core/tests/scene-sequence.test.mjs
+      - name: Render 22-second three-scene benchmark
+        run: |
+          mkdir -p artifacts
+          node core/render/render-video.mjs pilots/scene-timeline/index.html \
+            --aspect 9:16 --fps 30 --duration 22 \
+            --out artifacts/lighthouse-three-scene-22s.mp4 \
+            --poster artifacts/lighthouse-three-scene-poster.webp --poster-time 12
+      - name: Validate output contract
+        run: |
+          set -euo pipefail
+          ffprobe -v error -select_streams v:0 \
+            -show_entries stream=width,height,r_frame_rate -of json \
+            artifacts/lighthouse-three-scene-22s.mp4 > artifacts/video.json
+          ffprobe -v error -show_entries format=duration -of json \
+            artifacts/lighthouse-three-scene-22s.mp4 > artifacts/duration.json
+          node --input-type=module <<'NODE'
+          import fs from "node:fs";
+          const video = JSON.parse(fs.readFileSync("artifacts/video.json", "utf8")).streams[0];
+          const duration = Number(JSON.parse(fs.readFileSync("artifacts/duration.json", "utf8")).format.duration);
+          if (video.width !== 1080 || video.height !== 1920) throw new Error("Expected 1080x1920");
+          if (video.r_frame_rate !== "30/1") throw new Error("Expected 30 FPS");
+          if (duration < 21.8 || duration > 22.2) throw new Error("Expected 22 seconds, got " + duration);
+          console.log({ width: video.width, height: video.height, fps: video.r_frame_rate, duration });
+          NODE
+          # Catch blank-frame regressions in scene 2 and scene 3 after their boundaries.
+          ffmpeg -hide_banner -loglevel error -ss 9 -i artifacts/lighthouse-three-scene-22s.mp4 -frames:v 1 artifacts/scene-2-regression-frame.jpg -y
+          ffmpeg -hide_banner -loglevel error -ss 15.5 -i artifacts/lighthouse-three-scene-22s.mp4 -frames:v 1 artifacts/scene-3-regression-frame.jpg -y
+          python - <<'PY'
+          from PIL import Image, ImageStat
+          for scene, path in [("Scene 2 at 9s", "artifacts/scene-2-regression-frame.jpg"), ("Scene 3 at 15.5s", "artifacts/scene-3-regression-frame.jpg")]:
+              image = Image.open(path).convert("RGB")
+              deviation = sum(ImageStat.Stat(image).stddev) / 3
+              if deviation < 18:
+                  raise SystemExit(f"{scene} appears blank (mean channel stddev={deviation:.2f})")
+              print(f"{scene} visual regression check passed (mean channel stddev={deviation:.2f})")
+          PY
+          test -s artifacts/lighthouse-three-scene-22s.mp4
+          test -s artifacts/lighthouse-three-scene-poster.webp
+      - uses: actions/upload-artifact@v4
+        with:
+          name: lighthouse-three-scene-22s-benchmark
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 7

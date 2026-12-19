@@ -59,7 +59,8 @@ export function validateSceneSpec(spec) {
 
 export function evaluateBehavior(behavior, t) {
   const p = progress(t, behavior.start, behavior.end);
-  if (t < behavior.start || t > behavior.end) return behavior.type === "fade" ? (t < behavior.start ? 0 : 1) : 0;
+  if (t < behavior.start) return behavior.type === "fade" ? (behavior.from ?? 0) : behavior.type === "pulse" ? 1 : 0;
+  if (t > behavior.end) return behavior.type === "fade" ? (behavior.to ?? 1) : behavior.type === "pulse" ? 1 : 0;
   const phase = p * Math.PI * 2 * (behavior.frequency || 1);
   switch (behavior.type) {
     case "float": return Math.sin(phase) * (behavior.amplitude ?? 8);
@@ -92,7 +93,16 @@ export function createSceneRenderer(stage, spec, { assetBase = "./", onReady = (
   const images = new Map();
   const load = (layer) => new Promise((resolve, reject) => {
     const img = new Image();
-    img.onload = () => { images.set(layer.id, img); resolve(); };
+    img.onload = async () => {
+      try {
+        // load fires when bytes arrive; decode() ensures the first captured frame can draw the image.
+        await img.decode();
+        images.set(layer.id, img);
+        resolve();
+      } catch (error) {
+        reject(new Error(`Failed to decode scene asset: ${layer.asset}: ${error.message}`));
+      }
+    };
     img.onerror = () => reject(new Error(`Failed to load scene asset: ${layer.asset}`));
     img.src = new URL(layer.asset, new URL(assetBase, window.location.href)).href;
   });

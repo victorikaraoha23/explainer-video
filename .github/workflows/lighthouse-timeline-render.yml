@@ -99,6 +99,16 @@ jobs:
           if (duration < 21.8 || duration > 22.2) throw new Error("Expected 22 seconds, got " + duration);
           console.log({ width: video.width, height: video.height, fps: video.r_frame_rate, duration });
           NODE
+          # Catch the fade-opacity regression: scene 2 must be visible at t=9s.
+          ffmpeg -hide_banner -loglevel error -ss 9 -i artifacts/lighthouse-three-scene-22s.mp4 -frames:v 1 artifacts/scene-2-regression-frame.jpg -y
+          python - <<'PY'
+          from PIL import Image, ImageStat
+          image = Image.open("artifacts/scene-2-regression-frame.jpg").convert("RGB")
+          deviation = sum(ImageStat.Stat(image).stddev) / 3
+          if deviation < 18:
+              raise SystemExit(f"Scene 2 appears blank at 9s (mean channel stddev={deviation:.2f})")
+          print(f"Scene 2 visual regression check passed (mean channel stddev={deviation:.2f})")
+          PY
           test -s artifacts/lighthouse-three-scene-22s.mp4
           test -s artifacts/lighthouse-three-scene-poster.webp
       - uses: actions/upload-artifact@v4

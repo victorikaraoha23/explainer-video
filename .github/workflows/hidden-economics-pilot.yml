@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - feature/layered-2.5d-animation
+      - feature/supermarket-pilot-directed-rebuild
     paths:
       - "core/runtime/scene-spec.js"
       - "core/runtime/scene-sequence.js"
@@ -67,6 +68,7 @@ jobs:
 
       - name: Syntax-check native paper-cut animation
         run: node --check pilots/hidden-economics/supermarket-paper-cutout.js
+          node --check pilots/hidden-economics/supermarket-directed.js
 
       - name: Run scene specification tests
         run: |

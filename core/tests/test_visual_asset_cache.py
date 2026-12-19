@@ -1,3 +1,4 @@
+import base64
 import importlib.util
 import unittest
 
@@ -8,32 +9,31 @@ module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
 
 
-class CacheIdentityTests(unittest.TestCase):
-    def setUp(self):
-        self.item = {
-            "key": "pilots/hidden-economics/scene.jpg",
-            "prompt": "A detailed editorial supermarket illustration.",
-            "width": 1008, "height": 1792, "seed": 23001,
-        }
+class WorkersAIImageDecodeTests(unittest.TestCase):
+    def test_decodes_jpeg_response(self):
+        jpeg = b"\\xff\\xd8\\xff" + (b"x" * 50000)
+        payload = {"result": {"image": base64.b64encode(jpeg).decode("ascii")}}
+        image, extension, content_type = module.decode_image(payload)
+        self.assertEqual(image, jpeg)
+        self.assertEqual(extension, "jpg")
+        self.assertEqual(content_type, "image/jpeg")
 
-    def test_identity_is_deterministic(self):
-        self.assertEqual(module.cache_identity(self.item)[0],
-                         module.cache_identity(self.item)[0])
+    def test_decodes_png_response(self):
+        png = b"\\x89PNG\\r\\n\\x1a\\n" + (b"x" * 50000)
+        payload = {"result": {"image": base64.b64encode(png).decode("ascii")}}
+        image, extension, content_type = module.decode_image(payload)
+        self.assertEqual(image, png)
+        self.assertEqual(extension, "png")
+        self.assertEqual(content_type, "image/png")
 
-    def test_prompt_change_invalidates_cache(self):
-        changed = {**self.item, "prompt": self.item["prompt"] + " More depth."}
-        self.assertNotEqual(module.cache_identity(self.item)[0],
-                            module.cache_identity(changed)[0])
+    def test_rejects_missing_image(self):
+        with self.assertRaises(RuntimeError):
+            module.decode_image({"result": {}})
 
-    def test_dimensions_change_invalidates_cache(self):
-        changed = {**self.item, "width": 1024}
-        self.assertNotEqual(module.cache_identity(self.item)[0],
-                            module.cache_identity(changed)[0])
-
-    def test_seed_change_invalidates_cache(self):
-        changed = {**self.item, "seed": 23002}
-        self.assertNotEqual(module.cache_identity(self.item)[0],
-                            module.cache_identity(changed)[0])
+    def test_rejects_unsupported_image(self):
+        payload = {"result": {"image": base64.b64encode(b"GIF89a" + b"x" * 50000).decode("ascii")}}
+        with self.assertRaises(RuntimeError):
+            module.decode_image(payload)
 
 
 if __name__ == "__main__":

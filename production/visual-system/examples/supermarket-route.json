@@ -99,7 +99,15 @@
         ]
       ],
       "stroke": "#D76343",
-      "lineWidth": 15
+      "lineWidth": 15,
+      "behavior": [
+        {
+          "type": "draw",
+          "start": 0.35,
+          "end": 4.8,
+          "easing": "easeOutCubic"
+        }
+      ]
     },
     {
       "id": "shopper",
@@ -111,11 +119,27 @@
       "fill": "#272849",
       "behavior": [
         {
+          "type": "moveX",
+          "start": 0.35,
+          "end": 4.8,
+          "from": -310,
+          "to": 300,
+          "easing": "easeInOutCubic"
+        },
+        {
+          "type": "moveY",
+          "start": 0.35,
+          "end": 4.8,
+          "from": 510,
+          "to": -510,
+          "easing": "easeInOutCubic"
+        },
+        {
           "type": "pulse",
           "start": 0,
           "end": 10,
-          "amplitude": 0.12,
-          "frequency": 1.2
+          "amplitude": 0.04,
+          "frequency": 0.8
         }
       ]
     },

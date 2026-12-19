@@ -1,0 +1,106 @@
+name: Portrait Pipeline Pretest
+
+on:
+  push:
+    branches:
+      - pipeline-pretest
+    paths:
+      - ".github/workflows/portrait-pretest.yml"
+      - "core/**"
+      - "styles/teded-editorial-cutout/**"
+      - "package.json"
+      - "package-lock.json"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - ".github/workflows/portrait-pretest.yml"
+      - "core/**"
+      - "styles/teded-editorial-cutout/**"
+      - "package.json"
+      - "package-lock.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: portrait-pipeline-pretest
+  cancel-in-progress: true
+
+jobs:
+  portrait-renderer-preflight:
+    name: Portrait renderer preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install system media dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Install Python audio and QA dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy pillow edge-tts
+
+      - name: Install Chromium and its system dependencies
+        run: |
+          ./node_modules/.bin/playwright-core install --with-deps chromium
+          CHROME_PATH="$(node --input-type=module -e 'import { chromium } from "playwright-core"; console.log(chromium.executablePath())')"
+          test -x "$CHROME_PATH"
+          echo "CHROME_PATH=$CHROME_PATH" >> "$GITHUB_ENV"
+
+      - name: Verify optional Modal credentials without exposing values
+        env:
+          MODAL_TOKEN_ID: ${{ secrets.MODAL_TOKEN_ID }}
+          MODAL_TOKEN_SECRET: ${{ secrets.MODAL_TOKEN_SECRET }}
+        run: |
+          if [ -n "$MODAL_TOKEN_ID" ] && [ -n "$MODAL_TOKEN_SECRET" ]; then
+            echo "Modal credential pair: present"
+          elif [ -z "$MODAL_TOKEN_ID" ] && [ -z "$MODAL_TOKEN_SECRET" ]; then
+            echo "Modal credential pair: absent (not required for this renderer-only pretest)"
+          else
+            echo "::warning::Only one Modal credential is present; the pair is incomplete."
+          fi
+
+      - name: Verify FFmpeg and runtime versions
+        run: |
+          node --version
+          npm --version
+          python --version
+          ffmpeg -version | head -n 1
+          "$CHROME_PATH" --version
+
+      - name: Run native 9:16 TED-Ed style readcheck
+        run: |
+          mkdir -p artifacts
+          set -o pipefail
+          node core/render/readcheck.mjs styles/teded-editorial-cutout --aspect 9:16 2>&1 | tee artifacts/portrait-readcheck.log
+
+      - name: Upload pretest report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: portrait-pipeline-pretest
+          path: artifacts/
+          if-no-files-found: ignore
+          retention-days: 7

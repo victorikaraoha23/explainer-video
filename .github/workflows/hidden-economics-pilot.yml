@@ -1,6 +1,7 @@
 name: Render Hidden Economics Pilot
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -9,6 +10,7 @@ on:
       - "core/runtime/scene-spec.js"
       - "core/runtime/scene-sequence.js"
       - "core/tests/scene-spec.test.mjs"
+      - "core/tests/test_visual_asset_cache.py"
       - "core/scripts/**"
       - "production/visual-system/scene-spec.schema.json"
       - "core/build-film.mjs"

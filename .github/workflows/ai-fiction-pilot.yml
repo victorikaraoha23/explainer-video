@@ -1,0 +1,95 @@
+name: Render AI Fiction Storytelling Pilot
+
+on:
+  push:
+    branches:
+      - ai-fiction-elevenlabs
+    paths:
+      - "pilots/ai-woke-up/**"
+      - "core/audio/tts_align.py"
+      - ".github/workflows/ai-fiction-pilot.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ai-fiction-elevenlabs
+  cancel-in-progress: true
+
+jobs:
+  render-pilot:
+    name: Render 90-second AI-fiction portrait pilot
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      TTS_PROVIDER: elevenlabs
+      ELEVENLABS_API_KEY: ${{ secrets.ELEVENLABS_API_KEY }}
+      ELEVENLABS_VOICE_ID: ${{ secrets.ELEVENLABS_VOICE_ID }}
+      ELEVENLABS_MODEL_ID: eleven_v4
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install system media dependencies
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Install Node dependencies
+        run: npm ci
+      - name: Install Python audio dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install numpy scipy pillow edge-tts
+      - name: Validate ElevenLabs credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${ELEVENLABS_API_KEY:-}" ]; then
+            echo "::error::Add ELEVENLABS_API_KEY under repository Settings > Secrets and variables > Actions."
+            exit 1
+          fi
+      - name: Install Chromium
+        run: |
+          ./node_modules/.bin/playwright-core install --with-deps chromium
+          CHROME_PATH="$(node --input-type=module -e 'import { chromium } from "playwright-core"; console.log(chromium.executablePath())')"
+          test -x "$CHROME_PATH"
+          echo "CHROME_PATH=$CHROME_PATH" >> "$GITHUB_ENV"
+      - name: Render original portrait film with ElevenLabs v4, captions and QA
+        run: |
+          mkdir -p artifacts
+          node core/build-film.mjs pilots/ai-woke-up --aspect 9:16 --fps 30 --out artifacts/what-if-every-ai-woke-up.mp4 --poster artifacts/ai-woke-up-poster.webp
+      - name: Verify video dimensions, frame rate, duration and audio
+        shell: bash
+        run: |
+          set -euo pipefail
+          ffprobe -v error -select_streams v:0 -show_entries stream=width,height,r_frame_rate -of json artifacts/what-if-every-ai-woke-up.mp4 > artifacts/video-stream.json
+          ffprobe -v error -show_entries format=duration -of json artifacts/what-if-every-ai-woke-up.mp4 > artifacts/video-duration.json
+          ffprobe -v error -select_streams a:0 -show_entries stream=codec_name,sample_rate,channels -of json artifacts/what-if-every-ai-woke-up.mp4 > artifacts/audio-stream.json
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const video=JSON.parse(fs.readFileSync('artifacts/video-stream.json','utf8')).streams[0];
+          const audio=JSON.parse(fs.readFileSync('artifacts/audio-stream.json','utf8')).streams[0];
+          const duration=Number(JSON.parse(fs.readFileSync('artifacts/video-duration.json','utf8')).format.duration);
+          if(video.width!==1080 || video.height!==1920) throw new Error('Expected 1080x1920 portrait output');
+          if(video.r_frame_rate!=='30/1') throw new Error('Expected 30 FPS');
+          if(!audio) throw new Error('Missing audio stream');
+          if(duration<89 || duration>91) throw new Error('Expected approximately 90 seconds, got '+duration);
+          console.log({width:video.width,height:video.height,fps:video.r_frame_rate,duration,audio:audio.codec_name});
+          NODE
+          test -s artifacts/what-if-every-ai-woke-up.mp4
+          test -s artifacts/what-if-every-ai-woke-up.srt
+          test -s artifacts/ai-woke-up-poster.webp
+      - name: Upload pilot outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-fiction-elevenlabs-90s-pilot
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 7

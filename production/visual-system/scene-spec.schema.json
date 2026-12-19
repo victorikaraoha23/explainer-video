@@ -65,12 +65,6 @@
       "items": {
         "$ref": "#/$defs/layer"
       }
-    },
-    "effects": {
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/effect"
-      }
     }
   },
   "$defs": {
@@ -197,37 +191,6 @@
         },
         "to": {
           "type": "number"
-        }
-      }
-    },
-    "effect": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": [
-        "type",
-        "start",
-        "end"
-      ],
-      "properties": {
-        "type": {
-          "enum": [
-            "vignette",
-            "grain",
-            "glow"
-          ]
-        },
-        "start": {
-          "type": "number",
-          "minimum": 0
-        },
-        "end": {
-          "type": "number",
-          "exclusiveMinimum": 0
-        },
-        "intensity": {
-          "type": "number",
-          "minimum": 0,
-          "maximum": 1
         }
       }
     }

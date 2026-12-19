@@ -58,9 +58,19 @@ export async function runReadcheck({
       const extraQ = resolved.extraQuery ? `&${resolved.extraQuery}` : "";
       const url = `${srv.baseUrl}${resolved.urlPath}?aspect=${encodeURIComponent(aspect)}&capture=1${extraQ}`;
       await page.goto(url, { waitUntil: "networkidle", timeout: 25000 });
-      await page.waitForFunction(() => window.READY === true && typeof window.__EXPLAINER_READCHECK__ === "function", null, {
-        timeout: 12000,
-      });
+      try {
+        await page.waitForFunction(() => window.READY === true && typeof window.__EXPLAINER_READCHECK__ === "function", null, {
+          timeout: 12000,
+        });
+      } catch (error) {
+        const diagnostics = await page.evaluate(() => ({
+          ready: window.READY === true,
+          hasReadcheck: typeof window.__EXPLAINER_READCHECK__ === "function",
+          title: document.title,
+          moduleScripts: [...document.scripts].map((script) => script.type || "classic"),
+        })).catch(() => null);
+        throw new Error(`Scene readiness timed out. Browser errors: ${pageErrors.join(" | ") || "none captured"}. Diagnostics: ${JSON.stringify(diagnostics)}. Original: ${error.message}`);
+      }
 
       const dur = await page.evaluate(() => window.DUR || 12);
       const issues = [];

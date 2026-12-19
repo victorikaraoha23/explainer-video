@@ -73,6 +73,8 @@ jobs:
           node --check core/build-film.mjs
           node --check core/render/readcheck.mjs
           node --check core/render/render-video.mjs
+          node --check core/runtime/stage.js
+          node --check core/runtime/motion.js
           node --check pilots/hidden-economics/supermarket-paper-cutout.js
           node --check pilots/hidden-economics/supermarket-directed.js
           python -m py_compile core/audio/tts_align.py core/audio/mix_master.py
@@ -139,6 +141,7 @@ jobs:
           PY
           test -s artifacts/why-supermarkets-put-milk-at-the-back.srt
           test -s artifacts/why-supermarkets-poster.webp
+          test -s artifacts/why-supermarkets-preview.webp
           test -s artifacts/contact-sheet.jpg
 
       - name: Upload pilot for human review

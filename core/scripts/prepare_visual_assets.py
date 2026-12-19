@@ -92,8 +92,8 @@ def prepare(args):
                 + image[:240].decode("utf-8", errors="replace")
             )
 
-        is_jpeg = image.startswith(b"\\xff\\xd8\\xff")
-        is_png = image.startswith(b"\\x89PNG\\r\\n\\x1a\\n")
+        is_jpeg = image.startswith(b"\xff\xd8\xff")
+        is_png = image.startswith(b"\x89PNG\r\n\x1a\n")
         if len(image) < MIN_IMAGE_BYTES or not (is_jpeg or is_png):
             raise RuntimeError(f"Invalid or incomplete JPEG/PNG for {item['file']} ({len(image)} bytes)")
 
@@ -113,7 +113,7 @@ def prepare(args):
     manifest_path.parent.mkdir(parents=True, exist_ok=True)
     manifest_path.write_text(json.dumps({
         "cache_schema": CACHE_SCHEMA, "assets": manifest
-    }, indent=2) + "\\n", encoding="utf-8")
+    }, indent=2) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":

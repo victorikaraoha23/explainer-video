@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { validateSceneSpec, evaluateBehavior } from "../runtime/scene-spec.js";
+import { validateSceneSpec, evaluateBehavior, getDepthTransform } from "../runtime/scene-spec.js";
 
 const spec = JSON.parse(fs.readFileSync(new URL("../../production/visual-system/examples/lighthouse-establishing-shot.json", import.meta.url), "utf8"));
 assert.deepEqual(validateSceneSpec(spec), [], "the committed example must satisfy the runtime contract");
@@ -47,9 +47,13 @@ for (const [candidate, expected] of invalidCases) {
   assert.ok(validateSceneSpec(candidate).some((message) => message.includes(expected)), `expected validation error containing "${expected}"`);
 }
 
-assert.equal(evaluateBehavior({ type: "drift", start: 0, end: 4, amplitude: 20 }, 0), -20);
+assert.equal(evaluateBehavior({ type: "drift", start: 0, end: 4, amplitude: 20 }, 0), 0);
+assert.equal(evaluateBehavior({ type: "drift", start: 0, end: 4, amplitude: 20 }, 4), 20);
+assert.equal(evaluateBehavior({ type: "drift", start: 0, end: 4, amplitude: 20 }, 5), 20, "drift must not snap back after its motion window");
 assert.equal(evaluateBehavior({ type: "moveX", start: 0, end: 4, from: -100, to: 100 }, 0), -100);
 assert.equal(evaluateBehavior({ type: "moveX", start: 0, end: 4, from: -100, to: 100 }, 4), 100);
+assert.equal(evaluateBehavior({ type: "rotate", start: 1, end: 3, from: 0.2, to: 1.2 }, 0), 0.2);
+assert.equal(evaluateBehavior({ type: "rotate", start: 1, end: 3, from: 0.2, to: 1.2 }, 4), 1.2);
 assert.equal(evaluateBehavior({ type: "draw", start: 0, end: 4 }, 0), 0);
 assert.equal(evaluateBehavior({ type: "draw", start: 0, end: 4 }, 4), 1);
 const pathMotion = { type: "path", start: 1, end: 5, points: [[0, 0], [100, 0], [100, 100]], easing: "linear", orient: true };
@@ -62,6 +66,11 @@ assert.ok(validateSceneSpec({ ...spec, layers: [{ ...spec.layers[0], behavior: [
 assert.ok(validateSceneSpec({ ...graphicSpec, graphics: [{ ...graphicSpec.graphics[0], behavior: [{ type: "moveX", start: 0, end: 4, from: 0, to: 20 }] }] }).length === 0);
 assert.ok(validateSceneSpec({ ...graphicSpec, graphics: [{ ...graphicSpec.graphics[0], behavior: [{ type: "moveX", start: 0, end: 4, from: 0 }] }] }).some((e) => e.includes("finite from/to")));
 assert.ok(Math.abs(evaluateBehavior({ type: "fade", start: 0, end: 2, from: 0, to: 1 }, 1) - 0.5) < 0.001);
+const backgroundDepth = getDepthTransform(0.08, { x: 100, y: -50, zoom: 1.1 });
+const foregroundDepth = getDepthTransform(0.98, { x: 100, y: -50, zoom: 1.1 });
+assert.ok(backgroundDepth.x > foregroundDepth.x, "foreground layers should exhibit stronger camera parallax");
+assert.ok(backgroundDepth.scale < 1 && foregroundDepth.scale > 1, "camera zoom should separate near and far planes");
+assert.deepEqual(getDepthTransform(0.5, { x: 0, y: 0, zoom: 1 }), { x: 0, y: 0, scale: 1 });
 assert.equal(evaluateBehavior({ type: "pulse", start: 0, end: 2, amplitude: 0.1 }, 0), 1);
 assert.equal(evaluateBehavior({ type: "pulse", start: 1, end: 3, amplitude: 0.1 }, 0.5), 1, "pulse must preserve neutral scale before its start");
 assert.equal(evaluateBehavior({ type: "pulse", start: 1, end: 3, amplitude: 0.1 }, 3.5), 1, "pulse must preserve neutral scale after its end");

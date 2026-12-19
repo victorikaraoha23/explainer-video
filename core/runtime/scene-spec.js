@@ -116,8 +116,19 @@ export function validateSceneSpec(spec) {
 
 export function evaluateBehavior(behavior, t) {
   const p = progress(t, behavior.start, behavior.end);
-  if (t < behavior.start) return behavior.type === "fade" ? (behavior.from ?? 0) : behavior.type === "pulse" ? 1 : 0;
-  if (t > behavior.end) return behavior.type === "fade" ? (behavior.to ?? 1) : behavior.type === "pulse" ? 1 : 0;
+  if (t < behavior.start) {
+    if (behavior.type === "fade") return behavior.from ?? 0;
+    if (behavior.type === "pulse") return 1;
+    if (behavior.type === "moveX" || behavior.type === "moveY") return behavior.from;
+    if (behavior.type === "draw") return behavior.from ?? 0;
+    return 0;
+  }
+  if (t > behavior.end) {
+    if (behavior.type === "fade" || behavior.type === "draw") return behavior.to ?? 1;
+    if (behavior.type === "pulse") return 1;
+    if (behavior.type === "moveX" || behavior.type === "moveY") return behavior.to;
+    return 0;
+  }
   const phase = p * Math.PI * 2 * (behavior.frequency || 1);
   switch (behavior.type) {
     case "float": return Math.sin(phase) * (behavior.amplitude ?? 8);

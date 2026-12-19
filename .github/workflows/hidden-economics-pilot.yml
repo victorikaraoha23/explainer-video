@@ -105,11 +105,11 @@ jobs:
                            "-H", "Authorization: Bearer " + token,
                            "-H", "Content-Type: application/json",
                            "--data-binary", json.dumps(payload),
-                           "-w", "\\nHTTP_STATUS:%{http_code}",
+                           "-w", "\nHTTP_STATUS:%{http_code}",
                            endpoint + "/generate"],
                           check=True, capture_output=True, text=True, timeout=360,
                       )
-                      body, status = generated.stdout.rsplit("\\nHTTP_STATUS:", 1)
+                      body, status = generated.stdout.rsplit("\nHTTP_STATUS:", 1)
                       print(f"Generation response for {item['file']}: HTTP {status}: {body[:500]}")
                       if status not in ("200", "201"):
                           raise RuntimeError(
@@ -128,7 +128,7 @@ jobs:
                           f"R2 cache lookup failed for {item['file']}: HTTP {status}: {detail}"
                       )
 
-              if len(image) < 50000 or not image.startswith(b"\\xff\\xd8"):
+              if len(image) < 50000 or not image.startswith(b"\xff\xd8"):
                   raise RuntimeError(f"Invalid or incomplete JPEG for {item['file']} ({len(image)} bytes)")
               destination = out_dir / item["file"]
               destination.write_bytes(image)

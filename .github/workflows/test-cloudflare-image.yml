@@ -85,6 +85,10 @@ jobs:
           }, null, 2));
           console.log(`Generation complete: ${generated}/${jobs.length} images retrieved.`);
           NODE
+      - name: Install image inspection tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
       - name: Validate generated images and build manifest
         if: always()
         run: |

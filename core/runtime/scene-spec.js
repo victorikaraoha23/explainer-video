@@ -6,20 +6,44 @@ const EASINGS = {
   easeOutCubic: Easing.easeOutCubic,
 };
 const BEHAVIORS = new Set(["float", "drift", "pulse", "rotate", "fade"]);
+const GRAPHIC_TYPES = new Set(["text", "rect", "circle", "line", "polygon"]);
 const ASSET_PATH = /^(?!\/)(?![a-z]+:)[a-zA-Z0-9._/-]+\.(?:png|jpe?g)$/i;
+const HEX_COLOR = /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i;
 const clamp01 = (v) => clamp(v, 0, 1);
 const progress = (t, start, end) => clamp01((t - start) / Math.max(0.001, end - start));
+
+function validateBehaviorList(behavior, duration, id, errors) {
+  if (behavior !== undefined && !Array.isArray(behavior)) errors.push(`${id}: behavior must be an array`);
+  for (const b of behavior || []) {
+    if (!b || typeof b !== "object" || !BEHAVIORS.has(b.type)) { errors.push(`unknown behavior: ${b?.type}`); continue; }
+    if (!(Number.isFinite(b.start) && Number.isFinite(b.end) && b.start >= 0 && b.end > b.start && b.end <= duration)) errors.push(`${id}: invalid behavior time window`);
+    if (b.frequency !== undefined && !(Number.isFinite(b.frequency) && b.frequency > 0)) errors.push(`${id}: behavior frequency must be positive`);
+    for (const key of ["amplitude", "from", "to"]) if (b[key] !== undefined && !Number.isFinite(b[key])) errors.push(`${id}: behavior ${key} must be finite`);
+    if (b.type === "fade") {
+      for (const key of ["from", "to"]) if (b[key] !== undefined && (b[key] < 0 || b[key] > 1)) errors.push(`${id}: fade ${key} must be between 0 and 1`);
+    }
+  }
+}
+
+function validColor(value) {
+  return typeof value === "string" && HEX_COLOR.test(value);
+}
 
 export function validateSceneSpec(spec) {
   const errors = [];
   if (!spec || typeof spec !== "object" || Array.isArray(spec)) return ["scene must be an object"];
   if (spec.schemaVersion !== 1) errors.push("schemaVersion must be 1");
   if (typeof spec.id !== "string" || !/^[a-z0-9][a-z0-9._-]+$/.test(spec.id)) errors.push("id must be a valid scene identifier");
-  if (spec.styleId !== "teded-editorial-cutout") errors.push("unsupported styleId");
+  if (!["teded-editorial-cutout", "vikara-economics-editorial"].includes(spec.styleId)) errors.push("unsupported styleId");
   if (spec.aspect !== "9:16") errors.push("aspect must be 9:16");
-  if (typeof spec.background !== "string" || !/^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(spec.background)) errors.push("background must be a hex color");
+  if (!validColor(spec.background)) errors.push("background must be a hex color");
   if (!(Number.isFinite(spec.duration) && spec.duration > 0 && spec.duration <= 30)) errors.push("duration must be >0 and <=30 seconds");
-  if (!Array.isArray(spec.layers) || spec.layers.length === 0) errors.push("layers must be a non-empty array");
+  if ((!Array.isArray(spec.layers) || spec.layers.length === 0) && (!Array.isArray(spec.graphics) || spec.graphics.length === 0)) {
+    errors.push("layers or graphics must be a non-empty array");
+  }
+  if (spec.layers !== undefined && !Array.isArray(spec.layers)) errors.push("layers must be an array");
+  if (spec.graphics !== undefined && !Array.isArray(spec.graphics)) errors.push("graphics must be an array");
+  if ((spec.layers?.length || 0) + (spec.graphics?.length || 0) > 120) errors.push("scene cannot exceed 120 visual elements");
 
   const ids = new Set();
   for (const layer of spec.layers || []) {
@@ -36,16 +60,48 @@ export function validateSceneSpec(spec) {
     if (layer.depth < 0 || layer.depth > 1) errors.push(`${layer.id || "layer"} depth must be between 0 and 1`);
     if (layer.opacity !== undefined && (!Number.isFinite(layer.opacity) || layer.opacity < 0 || layer.opacity > 1)) errors.push(`${layer.id}: opacity must be between 0 and 1`);
     if (layer.fit !== undefined && !["contain", "cover", "stretch"].includes(layer.fit)) errors.push(`${layer.id}: unsupported fit mode`);
-    if (layer.behavior !== undefined && !Array.isArray(layer.behavior)) errors.push(`${layer.id}: behavior must be an array`);
-    for (const b of layer.behavior || []) {
-      if (!b || typeof b !== "object" || !BEHAVIORS.has(b.type)) { errors.push(`unknown behavior: ${b?.type}`); continue; }
-      if (!(Number.isFinite(b.start) && Number.isFinite(b.end) && b.start >= 0 && b.end > b.start && b.end <= spec.duration)) errors.push(`${layer.id}: invalid behavior time window`);
-      if (b.frequency !== undefined && !(Number.isFinite(b.frequency) && b.frequency > 0)) errors.push(`${layer.id}: behavior frequency must be positive`);
-      for (const key of ["amplitude", "from", "to"]) if (b[key] !== undefined && !Number.isFinite(b[key])) errors.push(`${layer.id}: behavior ${key} must be finite`);
-      if (b.type === "fade") {
-        for (const key of ["from", "to"]) if (b[key] !== undefined && (b[key] < 0 || b[key] > 1)) errors.push(`${layer.id}: fade ${key} must be between 0 and 1`);
+    validateBehaviorList(layer.behavior, spec.duration, layer.id || "layer", errors);
+  }
+
+  for (const graphic of spec.graphics || []) {
+    if (!graphic || typeof graphic !== "object" || Array.isArray(graphic)) { errors.push("graphic must be an object"); continue; }
+    if (typeof graphic.id !== "string" || !graphic.id || ids.has(graphic.id)) errors.push("graphic ids must be present and unique");
+    ids.add(graphic.id);
+    if (!GRAPHIC_TYPES.has(graphic.type)) { errors.push(`${graphic.id || "graphic"} has unsupported type`); continue; }
+    for (const key of ["x", "y", "depth"]) if (!Number.isFinite(graphic[key])) errors.push(`${graphic.id}: missing numeric ${key}`);
+    if (graphic.depth < 0 || graphic.depth > 1) errors.push(`${graphic.id}: depth must be between 0 and 1`);
+    if (graphic.opacity !== undefined && (!Number.isFinite(graphic.opacity) || graphic.opacity < 0 || graphic.opacity > 1)) errors.push(`${graphic.id}: opacity must be between 0 and 1`);
+    if (graphic.type === "text") {
+      if (typeof graphic.text !== "string" || !graphic.text.trim() || graphic.text.length > 160) errors.push(`${graphic.id}: text must contain 1–160 characters`);
+      if (!(Number.isFinite(graphic.size) && graphic.size >= 16 && graphic.size <= 180)) errors.push(`${graphic.id}: text size must be 16–180`);
+      if (!validColor(graphic.color)) errors.push(`${graphic.id}: text color must be a hex color`);
+      if (graphic.weight !== undefined && !(Number.isInteger(graphic.weight) && graphic.weight >= 400 && graphic.weight <= 900)) errors.push(`${graphic.id}: text weight must be 400–900`);
+      if (graphic.align !== undefined && !["left", "center", "right"].includes(graphic.align)) errors.push(`${graphic.id}: unsupported text alignment`);
+      if (graphic.maxWidth !== undefined && !(Number.isFinite(graphic.maxWidth) && graphic.maxWidth >= 40 && graphic.maxWidth <= 1000)) errors.push(`${graphic.id}: maxWidth must be 40–1000`);
+    } else if (graphic.type === "rect") {
+      if (!(Number.isFinite(graphic.width) && graphic.width > 0 && graphic.width <= 2000)) errors.push(`${graphic.id}: invalid rect width`);
+      if (!(Number.isFinite(graphic.height) && graphic.height > 0 && graphic.height <= 3000)) errors.push(`${graphic.id}: invalid rect height`);
+      if (!validColor(graphic.fill)) errors.push(`${graphic.id}: rect fill must be a hex color`);
+      if (graphic.stroke !== undefined && !validColor(graphic.stroke)) errors.push(`${graphic.id}: rect stroke must be a hex color`);
+      if (graphic.lineWidth !== undefined && !(Number.isFinite(graphic.lineWidth) && graphic.lineWidth >= 1 && graphic.lineWidth <= 32)) errors.push(`${graphic.id}: lineWidth must be 1–32`);
+      if (graphic.radius !== undefined && !(Number.isFinite(graphic.radius) && graphic.radius >= 0 && graphic.radius <= 100)) errors.push(`${graphic.id}: invalid rect radius`);
+    } else if (graphic.type === "circle") {
+      if (!(Number.isFinite(graphic.radius) && graphic.radius > 0 && graphic.radius <= 1000)) errors.push(`${graphic.id}: invalid circle radius`);
+      if (!validColor(graphic.fill)) errors.push(`${graphic.id}: circle fill must be a hex color`);
+      if (graphic.stroke !== undefined && !validColor(graphic.stroke)) errors.push(`${graphic.id}: circle stroke must be a hex color`);
+      if (graphic.lineWidth !== undefined && !(Number.isFinite(graphic.lineWidth) && graphic.lineWidth >= 1 && graphic.lineWidth <= 32)) errors.push(`${graphic.id}: lineWidth must be 1–32`);
+    } else if (graphic.type === "line" || graphic.type === "polygon") {
+      const minPoints = graphic.type === "line" ? 2 : 3;
+      if (!Array.isArray(graphic.points) || graphic.points.length < minPoints || graphic.points.length > 32 ||
+          graphic.points.some((point) => !Array.isArray(point) || point.length !== 2 || !point.every(Number.isFinite))) {
+        errors.push(`${graphic.id}: invalid ${graphic.type} points`);
       }
+      if (graphic.type === "line" && !validColor(graphic.stroke)) errors.push(`${graphic.id}: line stroke must be a hex color`);
+      if (graphic.type === "polygon" && !validColor(graphic.fill)) errors.push(`${graphic.id}: polygon fill must be a hex color`);
+      if (graphic.stroke !== undefined && !validColor(graphic.stroke)) errors.push(`${graphic.id}: stroke must be a hex color`);
+      if (graphic.lineWidth !== undefined && !(Number.isFinite(graphic.lineWidth) && graphic.lineWidth >= 1 && graphic.lineWidth <= 32)) errors.push(`${graphic.id}: lineWidth must be 1–32`);
     }
+    validateBehaviorList(graphic.behavior, spec.duration, graphic.id || "graphic", errors);
   }
 
   if (!spec.camera?.from || !spec.camera?.to) errors.push("camera.from and camera.to are required");
@@ -87,15 +143,57 @@ function drawLayer(ctx, image, layer) {
   ctx.drawImage(image, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight);
 }
 
+function drawGraphic(stage, ctx, graphic) {
+  if (graphic.type === "text") {
+    stage.drawText(graphic.text, 0, 0, {
+      size: graphic.size,
+      weight: graphic.weight ?? 700,
+      color: graphic.color,
+      align: graphic.align ?? "center",
+      baseline: "middle",
+      alpha: 1,
+      maxWidth: graphic.maxWidth ?? null,
+      role: "body",
+    });
+    return;
+  }
+  if (graphic.type === "rect") {
+    ctx.beginPath();
+    const x = -graphic.width / 2, y = -graphic.height / 2;
+    const radius = Math.min(graphic.radius ?? 0, graphic.width / 2, graphic.height / 2);
+    if (radius > 0) ctx.roundRect(x, y, graphic.width, graphic.height, radius);
+    else ctx.rect(x, y, graphic.width, graphic.height);
+    ctx.fillStyle = graphic.fill;
+    ctx.fill();
+    if (graphic.stroke) { ctx.strokeStyle = graphic.stroke; ctx.lineWidth = graphic.lineWidth ?? 2; ctx.stroke(); }
+    return;
+  }
+  if (graphic.type === "circle") {
+    ctx.beginPath();
+    ctx.arc(0, 0, graphic.radius, 0, Math.PI * 2);
+    ctx.fillStyle = graphic.fill;
+    ctx.fill();
+    if (graphic.stroke) { ctx.strokeStyle = graphic.stroke; ctx.lineWidth = graphic.lineWidth ?? 2; ctx.stroke(); }
+    return;
+  }
+  ctx.beginPath();
+  graphic.points.forEach(([x, y], index) => index === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+  if (graphic.type === "polygon") {
+    ctx.closePath();
+    ctx.fillStyle = graphic.fill;
+    ctx.fill();
+  }
+  if (graphic.stroke) { ctx.strokeStyle = graphic.stroke; ctx.lineWidth = graphic.lineWidth ?? 3; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.stroke(); }
+}
+
 export function createSceneRenderer(stage, spec, { assetBase = "./", onReady = () => {} } = {}) {
   const errors = validateSceneSpec(spec);
-  if (errors.length) throw new Error("Invalid scene spec:\\n" + errors.join("\\n"));
+  if (errors.length) throw new Error("Invalid scene spec:\n" + errors.join("\n"));
   const images = new Map();
   const load = (layer) => new Promise((resolve, reject) => {
     const img = new Image();
     img.onload = async () => {
       try {
-        // load fires when bytes arrive; decode() ensures the first captured frame can draw the image.
         await img.decode();
         images.set(layer.id, img);
         resolve();
@@ -106,7 +204,11 @@ export function createSceneRenderer(stage, spec, { assetBase = "./", onReady = (
     img.onerror = () => reject(new Error(`Failed to load scene asset: ${layer.asset}`));
     img.src = new URL(layer.asset, new URL(assetBase, window.location.href)).href;
   });
-  const ready = Promise.all(spec.layers.map(load)).then(onReady);
+  const ready = Promise.all((spec.layers || []).map(load)).then(onReady);
+  const drawables = [
+    ...(spec.layers || []).map((item) => ({ ...item, kind: "image" })),
+    ...(spec.graphics || []).map((item) => ({ ...item, kind: "graphic" })),
+  ].sort((a, b) => a.depth - b.depth);
   const draw = (t) => {
     const ctx = stage.ctx, W = stage.W, H = stage.H;
     ctx.save();
@@ -122,11 +224,11 @@ export function createSceneRenderer(stage, spec, { assetBase = "./", onReady = (
       t
     };
     stage.useCamera(cam, () => {
-      for (const layer of [...spec.layers].sort((a, b) => a.depth - b.depth)) {
-        const img = images.get(layer.id);
-        if (!img) continue;
-        let x = layer.x, y = layer.y, scale = 1, rotation = 0, opacity = layer.opacity ?? 1;
-        for (const behavior of layer.behavior || []) {
+      for (const item of drawables) {
+        const image = item.kind === "image" ? images.get(item.id) : null;
+        if (item.kind === "image" && !image) continue;
+        let x = item.x, y = item.y, scale = 1, rotation = 0, opacity = item.opacity ?? 1;
+        for (const behavior of item.behavior || []) {
           const v = evaluateBehavior(behavior, t);
           if (behavior.type === "float") y += v;
           else if (behavior.type === "drift") x += v;
@@ -134,13 +236,14 @@ export function createSceneRenderer(stage, spec, { assetBase = "./", onReady = (
           else if (behavior.type === "rotate") rotation += v;
           else if (behavior.type === "fade") opacity *= v;
         }
-        const parallax = 0.35 + layer.depth * 0.9;
+        const parallax = 0.35 + item.depth * 0.9;
         ctx.save();
         ctx.globalAlpha *= clamp01(opacity);
         ctx.translate(x + cam.x * (1 - parallax), y + cam.y * (1 - parallax));
         ctx.rotate(rotation);
         ctx.scale(scale, scale);
-        drawLayer(ctx, img, layer);
+        if (item.kind === "image") drawLayer(ctx, image, item);
+        else drawGraphic(stage, ctx, item);
         ctx.restore();
       }
     });

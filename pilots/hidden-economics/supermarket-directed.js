@@ -64,7 +64,7 @@ function drawDairy(ctx,W,H,t){
 }
 function drawShopperCart(ctx,W,H,x,y,walk,scale=1,reach=0,turn=0,milk=false){
   drawShopper(ctx,x,y,scale,walk,reach,turn);
-  drawCart(ctx,x+W*.15,y+H*.055,scale*.72,walk,milk);
+  drawCart(ctx,x+W*.096,y-3,scale*.72,walk,milk);
 }
 function drawPaperFloorRoute(ctx,W,H,alpha){
   ctx.save();ctx.globalAlpha=alpha;
@@ -111,9 +111,9 @@ function shot04(ctx,stage,t,W,H){
   drawEndcap(ctx,W,H,t);
   const x=m(W*.22,W*.34,e(0,2,t));
   drawShopper(ctx,x,H*.76,.92,t*.5,0,.12);
-  drawCart(ctx,x+W*.14,H*.81,.68,t*.5,false);
-  const arc=e(0,4.5,t);
-  stage.useCamera({zoom:1+.018*arc,x:-W*.015*arc,t:13.5+t},()=>{});
+  drawCart(ctx,x+W*.096,H*.75-3,.68,t*.5,false);
+
+
   text(stage,"PLACEMENT MATTERS",W*.5,H*.105,36,C.indigo,"center",W*.9);
 }
 function shot05(ctx,stage,t,W,H){
@@ -125,7 +125,7 @@ function shot05(ctx,stage,t,W,H){
   // Hand lifts toward, but never touches, the featured item; it then lowers.
   const handY=H*.63- Math.sin(consider*Math.PI)*18;
   line(ctx,`M${x+26} ${H*.67}Q${x+48} ${H*.62} ${x+W*.035} ${handY}`,C.ink,5);
-  ellipse(ctx,x+W*.035,handY,8,9,C.skin||"#F2C6A8",C.ink,1.2);
+  ellipse(ctx,x+W*.035,handY,8,9,"#F2C6A8",C.ink,1.2);
   text(stage,"INFLUENCE ≠ CONTROL",W*.5,H*.11,34,C.indigo,"center",W*.92);
 }
 function shot06(ctx,stage,t,W,H){

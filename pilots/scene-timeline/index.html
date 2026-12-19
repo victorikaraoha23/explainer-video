@@ -14,6 +14,7 @@ import { createSceneSequenceRenderer } from "../../core/runtime/scene-sequence.j
 async function main() {
   const params = new URLSearchParams(location.search);
   const manifestUrl = new URL(params.get("timeline") || "../../production/visual-system/timelines/lighthouse-motion-benchmark.json", location.href);
+  const repoRoot = new URL("../../", location.href);
   const manifestResponse = await fetch(manifestUrl);
   if (!manifestResponse.ok) throw new Error(`Could not load timeline: HTTP ${manifestResponse.status}`);
   const manifest = await manifestResponse.json();
@@ -21,10 +22,10 @@ async function main() {
     throw new Error("Invalid scene timeline manifest");
   }
   const specs = await Promise.all(manifest.scenes.map(async (entry) => {
-    if (!entry || typeof entry.spec !== "string" || entry.spec.startsWith("/") || entry.spec.includes("..") || /^[a-z]+:/i.test(entry.spec)) {
+    if (!entry || typeof entry.spec !== "string" || entry.spec.startsWith("/") || entry.spec.split("/").includes("..") || /^[a-z]+:/i.test(entry.spec)) {
       throw new Error("Timeline contains an unsafe scene-spec path");
     }
-    const response = await fetch(new URL(entry.spec, manifestUrl));
+    const response = await fetch(new URL(entry.spec, repoRoot));
     if (!response.ok) throw new Error(`Could not load scene spec ${entry.spec}: HTTP ${response.status}`);
     return response.json();
   }));
@@ -47,7 +48,7 @@ async function main() {
   stage.meta.lang = manifest.lang || "en";
   stage.meta.bgm = manifest.bgm || "editorial_pulse";
   const renderer = createSceneSequenceRenderer(stage, specs, {
-    assetBase: new URL("../../", location.href).href,
+    assetBase: repoRoot.href,
   });
   await renderer.ready;
   stage.start((time) => {

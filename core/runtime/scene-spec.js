@@ -1,35 +1,59 @@
 import { clamp, lerp, Easing } from "./motion.js";
 
-const EASINGS = { linear: Easing.linear, easeInOutCubic: Easing.easeInOutCubic, easeOutCubic: Easing.easeOutCubic };
+const EASINGS = {
+  linear: Easing.linear,
+  easeInOutCubic: Easing.easeInOutCubic,
+  easeOutCubic: Easing.easeOutCubic,
+};
+const BEHAVIORS = new Set(["float", "drift", "pulse", "rotate", "fade"]);
+const ASSET_PATH = /^(?!\/)(?![a-z]+:)[a-zA-Z0-9._/-]+\.(?:png|jpe?g)$/i;
 const clamp01 = (v) => clamp(v, 0, 1);
 const progress = (t, start, end) => clamp01((t - start) / Math.max(0.001, end - start));
 
 export function validateSceneSpec(spec) {
   const errors = [];
-  if (!spec || typeof spec !== "object") return ["scene must be an object"];
+  if (!spec || typeof spec !== "object" || Array.isArray(spec)) return ["scene must be an object"];
   if (spec.schemaVersion !== 1) errors.push("schemaVersion must be 1");
+  if (typeof spec.id !== "string" || !/^[a-z0-9][a-z0-9._-]+$/.test(spec.id)) errors.push("id must be a valid scene identifier");
   if (spec.styleId !== "teded-editorial-cutout") errors.push("unsupported styleId");
   if (spec.aspect !== "9:16") errors.push("aspect must be 9:16");
+  if (typeof spec.background !== "string" || !/^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(spec.background)) errors.push("background must be a hex color");
   if (!(Number.isFinite(spec.duration) && spec.duration > 0 && spec.duration <= 30)) errors.push("duration must be >0 and <=30 seconds");
   if (!Array.isArray(spec.layers) || spec.layers.length === 0) errors.push("layers must be a non-empty array");
+
   const ids = new Set();
   for (const layer of spec.layers || []) {
-    if (!layer || typeof layer !== "object") { errors.push("layer must be an object"); continue; }
-    if (!layer.id || ids.has(layer.id)) errors.push("layer ids must be present and unique");
+    if (!layer || typeof layer !== "object" || Array.isArray(layer)) { errors.push("layer must be an object"); continue; }
+    if (typeof layer.id !== "string" || !layer.id || ids.has(layer.id)) errors.push("layer ids must be present and unique");
     ids.add(layer.id);
-    if (typeof layer.asset !== "string" || layer.asset.startsWith("/") || layer.asset.split(/[\\/]/).includes("..")) errors.push(`${layer.id || "layer"} has an unsafe asset path`);
-    for (const key of ["x","y","width","height","depth"]) if (!Number.isFinite(layer[key])) errors.push(`${layer.id || "layer"} missing numeric ${key}`);
+    if (typeof layer.asset !== "string" || !ASSET_PATH.test(layer.asset) || layer.asset.split("/").includes("..") || layer.asset.includes("\\\\")) {
+      errors.push(`${layer.id || "layer"} has an unsafe asset path`);
+    }
+    for (const key of ["x", "y", "width", "height", "depth"]) {
+      if (!Number.isFinite(layer[key])) errors.push(`${layer.id || "layer"} missing numeric ${key}`);
+    }
     if (!(layer.width > 0 && layer.height > 0)) errors.push(`${layer.id || "layer"} dimensions must be positive`);
     if (layer.depth < 0 || layer.depth > 1) errors.push(`${layer.id || "layer"} depth must be between 0 and 1`);
+    if (layer.opacity !== undefined && (!Number.isFinite(layer.opacity) || layer.opacity < 0 || layer.opacity > 1)) errors.push(`${layer.id}: opacity must be between 0 and 1`);
+    if (layer.fit !== undefined && !["contain", "cover", "stretch"].includes(layer.fit)) errors.push(`${layer.id}: unsupported fit mode`);
+    if (layer.behavior !== undefined && !Array.isArray(layer.behavior)) errors.push(`${layer.id}: behavior must be an array`);
     for (const b of layer.behavior || []) {
-      if (!["float","drift","pulse","rotate","fade"].includes(b.type)) errors.push(`unknown behavior: ${b.type}`);
+      if (!b || typeof b !== "object" || !BEHAVIORS.has(b.type)) { errors.push(`unknown behavior: ${b?.type}`); continue; }
       if (!(Number.isFinite(b.start) && Number.isFinite(b.end) && b.start >= 0 && b.end > b.start && b.end <= spec.duration)) errors.push(`${layer.id}: invalid behavior time window`);
+      if (b.frequency !== undefined && !(Number.isFinite(b.frequency) && b.frequency > 0)) errors.push(`${layer.id}: behavior frequency must be positive`);
+      for (const key of ["amplitude", "from", "to"]) if (b[key] !== undefined && !Number.isFinite(b[key])) errors.push(`${layer.id}: behavior ${key} must be finite`);
+      if (b.type === "fade") {
+        for (const key of ["from", "to"]) if (b[key] !== undefined && (b[key] < 0 || b[key] > 1)) errors.push(`${layer.id}: fade ${key} must be between 0 and 1`);
+      }
     }
   }
+
   if (!spec.camera?.from || !spec.camera?.to) errors.push("camera.from and camera.to are required");
   else for (const state of [spec.camera.from, spec.camera.to]) {
-    if (![state.x,state.y,state.zoom].every(Number.isFinite) || state.zoom < 0.5 || state.zoom > 2) errors.push("camera state must have finite x/y and zoom between 0.5 and 2");
+    if (![state.x, state.y, state.zoom].every(Number.isFinite) || state.zoom < 0.5 || state.zoom > 2) errors.push("camera state must have finite x/y and zoom between 0.5 and 2");
   }
+  if (spec.camera?.easing !== undefined && !Object.hasOwn(EASINGS, spec.camera.easing)) errors.push("unsupported camera easing");
+  if (spec.effects !== undefined && (!Array.isArray(spec.effects) || spec.effects.length > 0)) errors.push("effects are not supported by scene runtime v1");
   return errors;
 }
 
@@ -47,6 +71,21 @@ export function evaluateBehavior(behavior, t) {
   }
 }
 
+function drawLayer(ctx, image, layer) {
+  const width = layer.width, height = layer.height;
+  const fit = layer.fit || "stretch";
+  if (fit === "stretch") {
+    ctx.drawImage(image, -width / 2, -height / 2, width, height);
+    return;
+  }
+  const scale = fit === "contain"
+    ? Math.min(width / image.naturalWidth, height / image.naturalHeight)
+    : Math.max(width / image.naturalWidth, height / image.naturalHeight);
+  const drawWidth = image.naturalWidth * scale;
+  const drawHeight = image.naturalHeight * scale;
+  ctx.drawImage(image, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight);
+}
+
 export function createSceneRenderer(stage, spec, { assetBase = "./", onReady = () => {} } = {}) {
   const errors = validateSceneSpec(spec);
   if (errors.length) throw new Error("Invalid scene spec:\\n" + errors.join("\\n"));
@@ -60,6 +99,11 @@ export function createSceneRenderer(stage, spec, { assetBase = "./", onReady = (
   const ready = Promise.all(spec.layers.map(load)).then(onReady);
   const draw = (t) => {
     const ctx = stage.ctx, W = stage.W, H = stage.H;
+    ctx.save();
+    ctx.fillStyle = spec.background;
+    ctx.fillRect(0, 0, W, H);
+    ctx.restore();
+
     const cameraP = EASINGS[spec.camera.easing || "easeInOutCubic"](clamp01(t / spec.duration));
     const cam = {
       x: lerp(spec.camera.from.x, spec.camera.to.x, cameraP),
@@ -68,7 +112,7 @@ export function createSceneRenderer(stage, spec, { assetBase = "./", onReady = (
       t
     };
     stage.useCamera(cam, () => {
-      for (const layer of [...spec.layers].sort((a,b) => a.depth - b.depth)) {
+      for (const layer of [...spec.layers].sort((a, b) => a.depth - b.depth)) {
         const img = images.get(layer.id);
         if (!img) continue;
         let x = layer.x, y = layer.y, scale = 1, rotation = 0, opacity = layer.opacity ?? 1;
@@ -86,7 +130,7 @@ export function createSceneRenderer(stage, spec, { assetBase = "./", onReady = (
         ctx.translate(x + cam.x * (1 - parallax), y + cam.y * (1 - parallax));
         ctx.rotate(rotation);
         ctx.scale(scale, scale);
-        ctx.drawImage(img, -layer.width/2, -layer.height/2, layer.width, layer.height);
+        drawLayer(ctx, img, layer);
         ctx.restore();
       }
     });

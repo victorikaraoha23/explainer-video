@@ -52,6 +52,13 @@ assert.equal(evaluateBehavior({ type: "moveX", start: 0, end: 4, from: -100, to:
 assert.equal(evaluateBehavior({ type: "moveX", start: 0, end: 4, from: -100, to: 100 }, 4), 100);
 assert.equal(evaluateBehavior({ type: "draw", start: 0, end: 4 }, 0), 0);
 assert.equal(evaluateBehavior({ type: "draw", start: 0, end: 4 }, 4), 1);
+const pathMotion = { type: "path", start: 1, end: 5, points: [[0, 0], [100, 0], [100, 100]], easing: "linear", orient: true };
+assert.equal(evaluateBehavior(pathMotion, 0), 0, "path motion must remain at its origin before its start");
+assert.equal(evaluateBehavior(pathMotion, 3), 0.5, "path motion must expose deterministic normalized progress");
+assert.equal(evaluateBehavior(pathMotion, 6), 1, "path motion must finish at its final waypoint");
+assert.ok(validateSceneSpec({ ...spec, layers: [{ ...spec.layers[0], asset: "assets/foreground-object.webp", behavior: [pathMotion] }] }).length === 0, "WebP layers and path motion must validate");
+assert.ok(validateSceneSpec({ ...spec, layers: [{ ...spec.layers[0], behavior: [{ ...pathMotion, points: [[0, 0]] }] }] }).some((e) => e.includes("path requires")), "invalid paths must be rejected");
+
 assert.ok(validateSceneSpec({ ...graphicSpec, graphics: [{ ...graphicSpec.graphics[0], behavior: [{ type: "moveX", start: 0, end: 4, from: 0, to: 20 }] }] }).length === 0);
 assert.ok(validateSceneSpec({ ...graphicSpec, graphics: [{ ...graphicSpec.graphics[0], behavior: [{ type: "moveX", start: 0, end: 4, from: 0 }] }] }).some((e) => e.includes("finite from/to")));
 assert.ok(Math.abs(evaluateBehavior({ type: "fade", start: 0, end: 2, from: 0, to: 1 }, 1) - 0.5) < 0.001);

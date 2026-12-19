@@ -1,4 +1,4 @@
-name: Test Cloudflare image generation
+name: Generate Cloudflare visual benchmark
 
 on:
   push:
@@ -6,107 +6,108 @@ on:
       - visual-production-system
     paths:
       - .github/workflows/test-cloudflare-image.yml
+      - production/visual-system/benchmark-prompts.json
   workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  generate-one:
+  generate-benchmark:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
-      - name: Generate one benchmark image
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate five storyboard images and retrieve from R2
         env:
           IMAGE_API_TOKEN: ${{ secrets.CLOUDFLARE_IMAGE_API_TOKEN }}
         run: |
           set -euo pipefail
           test -n "$IMAGE_API_TOKEN" || { echo "Missing CLOUDFLARE_IMAGE_API_TOKEN secret"; exit 1; }
-          mkdir -p output
-          response="$(curl --fail-with-body --silent --show-error \
-            --max-time 300 \
-            -X POST "https://animation-image-generator.victorikaraoha23.workers.dev/generate" \
-            -H "Authorization: Bearer $IMAGE_API_TOKEN" \
-            -H "Content-Type: application/json" \
-            --data-binary @- <<'JSON'
-          {
-            "key": "benchmark/ai-woke-up/01-sleeping-city.jpg",
-            "width": 1008,
-            "height": 1792,
-            "prompt": "Create a richly illustrated cinematic editorial cutout animation background plate, vertical 9:16. A quiet modern city at 2:17 AM seen from an elevated rooftop, layered foreground rooftops, middle-distance apartment blocks, distant skyline fading into a deep midnight indigo sky. A few warm amber windows glow. Fine irregular ink contours, matte painted pigment, subtle tactile paper grain, sophisticated limited palette of midnight indigo, muted teal, dusty violet and warm amber. Beautiful hand-crafted storybook editorial illustration, atmospheric depth, carefully composed silhouettes, no text, no letters, no logos, no UI, no collage panels. Keep the lower quarter visually calm for captions."
+          node --input-type=module <<'NODE'
+          import fs from "node:fs/promises";
+          import path from "node:path";
+          const endpoint = "https://animation-image-generator.victorikaraoha23.workers.dev";
+          const jobs = JSON.parse(await fs.readFile("production/visual-system/benchmark-prompts.json", "utf8"));
+          if (!Array.isArray(jobs) || jobs.length !== 5) throw new Error("Expected exactly five benchmark prompts");
+          const outDir = "assets/visual/ai-woke-up";
+          await fs.mkdir(outDir, {recursive:true});
+          for (let i=0; i<jobs.length; i++) {
+            const job = jobs[i];
+            const filename = job.file.replace(/\.png$/i, ".jpg");
+            const key = "benchmarks/ai-woke-up/" + filename;
+            const prompt = [
+              "Original cinematic editorial cut-paper illustration, hand-painted matte pigment, fine irregular ink contours, expressive organic silhouettes, carefully layered foreground, midground and background, subtle stationary paper grain, secondary cut-shape shading.",
+              "Premium storybook art direction. Restrained deep indigo, muted teal, sage, warm amber and restrained cyan palette. Strong visual hierarchy, sophisticated composition, believable anatomy and rich environmental detail.",
+              job.prompt,
+              "Portrait 9:16 composition. No captions, no lettering, no logos, no watermark. Keep the lower 22 percent visually quiet for subtitles."
+            ].join("\n\n");
+            console.log(`Generating ${i+1}/${jobs.length}: ${job.shot}`);
+            const response = await fetch(endpoint + "/generate", {
+              method:"POST",
+              headers:{"authorization":`Bearer ${process.env.IMAGE_API_TOKEN}`,"content-type":"application/json"},
+              body:JSON.stringify({prompt,key,width:1008,height:1792}),
+              signal:AbortSignal.timeout(600000)
+            });
+            const text = await response.text();
+            if (!response.ok) throw new Error(`Generation failed for ${filename} (HTTP ${response.status}): ${text.slice(0,1000)}`);
+            const result = JSON.parse(text);
+            if (!result.ok || result.format !== "jpg" || result.width !== 1008 || result.height !== 1792) {
+              throw new Error("Unexpected Worker metadata: " + text.slice(0,1000));
+            }
+            const asset = await fetch(endpoint + "/assets/" + key.split("/").map(encodeURIComponent).join("/"), {
+              headers:{"authorization":`Bearer ${process.env.IMAGE_API_TOKEN}`},
+              signal:AbortSignal.timeout(120000)
+            });
+            if (!asset.ok) throw new Error(`R2 retrieval failed for ${key}: HTTP ${asset.status}`);
+            const bytes = Buffer.from(await asset.arrayBuffer());
+            if (bytes.length < 100000 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) {
+              throw new Error(`Invalid JPEG retrieved for ${key}; bytes=${bytes.length}`);
+            }
+            await fs.writeFile(path.join(outDir, filename), bytes);
+            console.log(`Stored and retrieved ${filename}: ${bytes.length.toLocaleString()} bytes`);
           }
-          JSON
-          )"
-          printf '%s\n' "$response" | jq .
-          key="$(printf '%s' "$response" | jq -er '.key')"
-          test "$key" = "benchmark/ai-woke-up/01-sleeping-city.jpg"
-          curl --fail-with-body --silent --show-error \
-            --max-time 120 \
-            -H "Authorization: Bearer $IMAGE_API_TOKEN" \
-            "https://animation-image-generator.victorikaraoha23.workers.dev/assets/$key" \
-            -o output/01-sleeping-city.jpg
-          file output/01-sleeping-city.jpg
-          python - <<'PY'
-          from pathlib import Path
-          import struct
-          p = Path("output/01-sleeping-city.jpg")
-          data = p.read_bytes()
-          assert data[:3] == b"\xff\xd8\xff", "Not a JPEG"
-          # Read JPEG dimensions from a Start Of Frame marker.
-          offset = 2
-          width = height = None
-          while offset < len(data):
-              if data[offset] != 0xFF:
-                  offset += 1
-                  continue
-              while offset < len(data) and data[offset] == 0xFF:
-                  offset += 1
-              marker = data[offset]
-              offset += 1
-              if marker in (0xD8, 0xD9) or 0xD0 <= marker <= 0xD7:
-                  continue
-              segment_length = struct.unpack(">H", data[offset:offset+2])[0]
-              if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
-                  height, width = struct.unpack(">HH", data[offset+3:offset+7])
-                  break
-              offset += segment_length
-          assert width is not None and height is not None, "JPEG dimensions not found"
-          assert (width, height) == (1008, 1792), (width, height)
-          assert len(data) > 100_000, f"Unexpectedly small image: {len(data)} bytes"
-          print(f"Validated JPEG: {width}x{height}, {len(data):,} bytes")
-          PY
-      - name: Validate visual asset pipeline
+          NODE
+      - name: Validate image dimensions and manifest compatibility
         run: |
           set -euo pipefail
           node --check production/visual-system/validate-assets.mjs
           python - <<'PY'
           import json
+          import subprocess
           from pathlib import Path
-          manifest = {
-              "schemaVersion": 1,
-              "styleId": "teded-editorial-cutout",
-              "aspect": "9:16",
-              "assets": [{
-                  "id": "benchmark-city-background",
-                  "file": "01-sleeping-city.jpg",
+          root = Path("assets/visual/ai-woke-up")
+          files = sorted(root.glob("*.jpg"))
+          assert len(files) == 5, f"Expected 5 JPEGs, found {len(files)}"
+          assets = []
+          for file in files:
+              dimensions = subprocess.check_output([
+                  "ffprobe", "-v", "error", "-select_streams", "v:0",
+                  "-show_entries", "stream=width,height", "-of", "csv=s=x:p=0", str(file)
+              ], text=True).strip()
+              assert dimensions == "1008x1792", f"{file}: {dimensions}"
+              assets.append({
+                  "id": file.stem.replace("-", "."),
+                  "file": file.name,
                   "role": "background",
                   "layer": "bg_far",
                   "width": 1008,
                   "height": 1792,
                   "alpha": False,
-                  "continuityId": "benchmark-city"
-              }]
-          }
-          Path("output/manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+                  "continuityId": "ai-woke-up-bedroom-night-v1"
+              })
+              print(f"Validated {file}: {dimensions}, {file.stat().st_size:,} bytes")
+          manifest = {"schemaVersion":1,"styleId":"teded-editorial-cutout","aspect":"9:16","assets":assets}
+          (root / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
           PY
-          node production/visual-system/validate-assets.mjs output/manifest.json output
-      - name: Upload generated image
+          node production/visual-system/validate-assets.mjs assets/visual/ai-woke-up/manifest.json assets/visual/ai-woke-up
+      - name: Upload five storyboard images and manifest
         uses: actions/upload-artifact@v4
         with:
-          name: cloudflare-one-image-smoke-test
-          path: output/01-sleeping-city.jpg
+          name: ai-woke-up-cloudflare-storyboard
+          path: assets/visual/ai-woke-up/
           if-no-files-found: error
-          retention-days: 3
-
-# Smoke test retrigger after correcting the FLUX.2 multipart adapter.
+          retention-days: 7

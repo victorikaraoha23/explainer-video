@@ -48,14 +48,19 @@ async function generateWithPollinations(prompt, width, height, seed) {
     headers: { "accept": "image/*" },
     redirect: "follow"
   });
-  if (!response.ok) {
-    const detail = (await response.text()).slice(0, 300);
-    throw new Error("Pollinations fallback returned HTTP " + response.status + ": " + detail);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (bytes.byteLength < 50000) {
+    const detail = new TextDecoder().decode(bytes.slice(0, 300));
+    throw new Error("Pollinations fallback returned HTTP " + response.status + " with a non-image or undersized body: " + detail);
   }
 
-  const bytes = new Uint8Array(await response.arrayBuffer());
-  if (bytes.byteLength < 1024) throw new Error("Pollinations returned an unexpectedly small image");
-  return { bytes, format: detectImage(bytes), provider: "pollinations-classic" };
+  // The legacy free endpoint has returned valid JPEG bytes with HTTP 402.
+  // Accept only a substantial, signature-verified image; reject other error bodies.
+  const format = detectImage(bytes);
+  if (!response.ok && !(response.status === 402 && format.extension === "jpg")) {
+    throw new Error("Pollinations fallback returned HTTP " + response.status + " (" + format.contentType + ")");
+  }
+  return { bytes, format, provider: "pollinations-classic" };
 }
 
 async function generateWithPrimary(env, prompt, width, height, seed) {

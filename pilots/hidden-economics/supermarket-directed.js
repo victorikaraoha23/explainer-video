@@ -134,7 +134,8 @@ function shot06(ctx,stage,t,W,H){
   const x=W*.43,y=H*.75;
   drawShopper(ctx,x,y,1.05,t*.08,reach,0);
   drawCart(ctx,x+W*.15,y+H*.045,.82,t*.08,place>.4);
-  const handX=x+64,handY=y-40,basketX=x+W*.096,basketY=y-20;\n  const cartonX=lift<1?m(W*.76,handX,lift):m(handX,basketX,place),cartonY=lift<1?m(H*.36,handY,lift):m(handY,basketY,place);
+  const handX=x+64,handY=y-40,basketX=x+W*.096,basketY=y-20;
+  const cartonX=lift<1?m(W*.76,handX,lift):m(handX,basketX,place),cartonY=lift<1?m(H*.36,handY,lift):m(handY,basketY,place);
   at(ctx,cartonX,cartonY,.55,-.04*lift,()=>drawMilk(ctx,0,0,1,0));
   if(t>3.5) drawPaperFloorRoute(ctx,W,H,e(3.5,5.1,t));
   text(stage,"NOTICE THE PATH",W*.5,H*.105,38,C.indigo,"center",W*.88);

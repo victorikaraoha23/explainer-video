@@ -5,7 +5,7 @@ const EASINGS = {
   easeInOutCubic: Easing.easeInOutCubic,
   easeOutCubic: Easing.easeOutCubic,
 };
-const BEHAVIORS = new Set(["float", "drift", "pulse", "rotate", "fade"]);
+const BEHAVIORS = new Set(["float", "drift", "pulse", "rotate", "fade", "moveX", "moveY", "draw"]);
 const GRAPHIC_TYPES = new Set(["text", "rect", "circle", "line", "polygon"]);
 const ASSET_PATH = /^(?!\/)(?![a-z]+:)[a-zA-Z0-9._/-]+\.(?:png|jpe?g)$/i;
 const HEX_COLOR = /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i;
@@ -19,7 +19,8 @@ function validateBehaviorList(behavior, duration, id, errors) {
     if (!(Number.isFinite(b.start) && Number.isFinite(b.end) && b.start >= 0 && b.end > b.start && b.end <= duration)) errors.push(`${id}: invalid behavior time window`);
     if (b.frequency !== undefined && !(Number.isFinite(b.frequency) && b.frequency > 0)) errors.push(`${id}: behavior frequency must be positive`);
     for (const key of ["amplitude", "from", "to"]) if (b[key] !== undefined && !Number.isFinite(b[key])) errors.push(`${id}: behavior ${key} must be finite`);
-    if (b.type === "fade") {
+    if (["moveX", "moveY"].includes(b.type) && (![b.from, b.to].every(Number.isFinite) || b.easing !== undefined && !Object.hasOwn(EASINGS, b.easing))) errors.push(`${id}: ${b.type} requires finite from/to and a supported easing`);
+    if (b.type === "draw" && b.type === "draw" && b.from !== undefined && (b.from < 0 || b.from > 1)) errors.push(`${id}: draw from must be between 0 and 1`);\n    if (b.type === "fade" || b.type === "draw") {
       for (const key of ["from", "to"]) if (b[key] !== undefined && (b[key] < 0 || b[key] > 1)) errors.push(`${id}: fade ${key} must be between 0 and 1`);
     }
   }
@@ -124,6 +125,9 @@ export function evaluateBehavior(behavior, t) {
     case "pulse": return 1 + Math.sin(phase) * (behavior.amplitude ?? 0.05);
     case "rotate": return p * (behavior.to ?? Math.PI * 2) + (behavior.from ?? 0);
     case "fade": return lerp(behavior.from ?? 0, behavior.to ?? 1, EASINGS.easeInOutCubic(p));
+    case "moveX":
+    case "moveY": return lerp(behavior.from, behavior.to, EASINGS[behavior.easing || "easeInOutCubic"](p));
+    case "draw": return lerp(behavior.from ?? 0, behavior.to ?? 1, EASINGS[behavior.easing || "easeInOutCubic"](p));
     default: throw new Error(`Unsupported animation behavior: ${behavior.type}`);
   }
 }
@@ -143,7 +147,7 @@ function drawLayer(ctx, image, layer) {
   ctx.drawImage(image, -drawWidth / 2, -drawHeight / 2, drawWidth, drawHeight);
 }
 
-function drawGraphic(stage, ctx, graphic) {
+function drawGraphic(stage, ctx, graphic, reveal = 1) {
   if (graphic.type === "text") {
     stage.drawText(graphic.text, 0, 0, {
       size: graphic.size,
@@ -177,7 +181,29 @@ function drawGraphic(stage, ctx, graphic) {
     return;
   }
   ctx.beginPath();
-  graphic.points.forEach(([x, y], index) => index === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+  if (graphic.type === "line" && reveal < 1) {
+    const segments = [];
+    let total = 0;
+    for (let i = 1; i < graphic.points.length; i++) {
+      const a = graphic.points[i - 1], b = graphic.points[i];
+      const length = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      segments.push({ a, b, length });
+      total += length;
+    }
+    let remaining = total * clamp01(reveal);
+    if (segments.length) ctx.moveTo(...segments[0].a);
+    for (const segment of segments) {
+      if (remaining <= 0) break;
+      const amount = Math.min(1, remaining / Math.max(0.001, segment.length));
+      ctx.lineTo(
+        lerp(segment.a[0], segment.b[0], amount),
+        lerp(segment.a[1], segment.b[1], amount)
+      );
+      remaining -= segment.length;
+    }
+  } else {
+    graphic.points.forEach(([x, y], index) => index === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
+  }
   if (graphic.type === "polygon") {
     ctx.closePath();
     ctx.fillStyle = graphic.fill;
@@ -227,7 +253,7 @@ export function createSceneRenderer(stage, spec, { assetBase = "./", onReady = (
       for (const item of drawables) {
         const image = item.kind === "image" ? images.get(item.id) : null;
         if (item.kind === "image" && !image) continue;
-        let x = item.x, y = item.y, scale = 1, rotation = 0, opacity = item.opacity ?? 1;
+        let x = item.x, y = item.y, scale = 1, rotation = 0, opacity = item.opacity ?? 1, reveal = 1;
         for (const behavior of item.behavior || []) {
           const v = evaluateBehavior(behavior, t);
           if (behavior.type === "float") y += v;
@@ -235,6 +261,9 @@ export function createSceneRenderer(stage, spec, { assetBase = "./", onReady = (
           else if (behavior.type === "pulse") scale *= v;
           else if (behavior.type === "rotate") rotation += v;
           else if (behavior.type === "fade") opacity *= v;
+          else if (behavior.type === "moveX") x += v - item.x;
+          else if (behavior.type === "moveY") y += v - item.y;
+          else if (behavior.type === "draw") reveal *= v;
         }
         const parallax = 0.35 + item.depth * 0.9;
         ctx.save();
@@ -243,7 +272,7 @@ export function createSceneRenderer(stage, spec, { assetBase = "./", onReady = (
         ctx.rotate(rotation);
         ctx.scale(scale, scale);
         if (item.kind === "image") drawLayer(ctx, image, item);
-        else drawGraphic(stage, ctx, item);
+        else drawGraphic(stage, ctx, item, clamp01(reveal));
         ctx.restore();
       }
     });

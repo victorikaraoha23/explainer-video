@@ -58,9 +58,9 @@ function drawDairy(ctx,W,H,t){
   for(let i=0;i<4;i++){
     const x=W*(.22+i*.18);
     path(ctx,`M${x} ${H*.25}L${x+W*.13} ${H*.25}L${x+W*.13} ${H*.55}L${x} ${H*.55}Z`,"#B9D0C5",C.ink,1.3);
-    for(let j=0;j<3;j++) at(x+W*.035+j*W*.035,H*.36,.25,0,()=>drawMilk(ctx,0,0,.72,0));
+    for(let j=0;j<3;j++) at(ctx,x+W*.035+j*W*.035,H*.36,.25,0,()=>drawMilk(ctx,0,0,.72,0));
   }
-  at(W*.76,H*.36,.60,0,()=>drawMilk(ctx,0,0,1,0));
+  at(ctx,W*.76,H*.36,.60,0,()=>drawMilk(ctx,0,0,1,0));
 }
 function drawShopperCart(ctx,W,H,x,y,walk,scale=1,reach=0,turn=0,milk=false){
   drawShopper(ctx,x,y,scale,walk,reach,turn);

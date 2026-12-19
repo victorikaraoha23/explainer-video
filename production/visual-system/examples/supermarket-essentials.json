@@ -1,0 +1,127 @@
+{
+  "schemaVersion": 1,
+  "id": "supermarket-essentials",
+  "styleId": "vikara-economics-editorial",
+  "aspect": "9:16",
+  "duration": 10,
+  "background": "#F4EBDD",
+  "camera": {
+    "from": {
+      "x": 0,
+      "y": 0,
+      "zoom": 1
+    },
+    "to": {
+      "x": 0,
+      "y": -12,
+      "zoom": 1.035
+    },
+    "easing": "easeInOutCubic"
+  },
+  "graphics": [
+    {
+      "id": "eyebrow",
+      "type": "text",
+      "text": "EVERYDAY ECONOMICS  /  01",
+      "x": 540,
+      "y": 178,
+      "depth": 0.9,
+      "size": 24,
+      "color": "#4E8981",
+      "weight": 700,
+      "align": "center",
+      "maxWidth": 930
+    },
+    {
+      "id": "headline",
+      "type": "text",
+      "text": "YOU CAME FOR MILK.",
+      "x": 540,
+      "y": 300,
+      "depth": 0.9,
+      "size": 72,
+      "color": "#292521",
+      "weight": 800,
+      "align": "center",
+      "maxWidth": 930
+    },
+    {
+      "id": "subhead",
+      "type": "text",
+      "text": "So why is it at the back?",
+      "x": 540,
+      "y": 390,
+      "depth": 0.9,
+      "size": 38,
+      "color": "#4E8981",
+      "weight": 600,
+      "align": "center",
+      "maxWidth": 930
+    },
+    {
+      "id": "milk-label",
+      "type": "text",
+      "text": "MILK",
+      "x": 780,
+      "y": 1310,
+      "depth": 0.9,
+      "size": 30,
+      "color": "#292521",
+      "weight": 800,
+      "align": "center",
+      "maxWidth": 150
+    },
+    {
+      "id": "milk-pointer",
+      "type": "line",
+      "x": 780,
+      "y": 1370,
+      "depth": 0.95,
+      "points": [
+        [
+          0,
+          0
+        ],
+        [
+          -110,
+          65
+        ]
+      ],
+      "stroke": "#D76343",
+      "lineWidth": 8
+    },
+    {
+      "id": "scene-note",
+      "type": "text",
+      "text": "THE ESSENTIALS ARE SPREAD OUT.",
+      "x": 540,
+      "y": 1520,
+      "depth": 0.9,
+      "size": 30,
+      "color": "#292521",
+      "weight": 700,
+      "align": "center",
+      "maxWidth": 930
+    }
+  ],
+  "layers": [
+    {
+      "id": "illustrated-environment",
+      "asset": "assets/visual/hidden-economics/01-supermarket-aisle.jpg",
+      "x": 540,
+      "y": 960,
+      "width": 1080,
+      "height": 1920,
+      "depth": 0.08,
+      "fit": "cover",
+      "behavior": [
+        {
+          "type": "drift",
+          "start": 0,
+          "end": 10,
+          "amplitude": 8
+        }
+      ]
+    }
+  ]
+}

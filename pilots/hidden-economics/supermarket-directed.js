@@ -28,7 +28,7 @@ function drawEntrance(ctx,W,H,t){
   drawAisle(ctx,W,H,t,true,0);
   // Entrance produce crates anchor the near-left foreground.
   path(ctx,`M-20 ${H*.66}L${W*.23} ${H*.62}L${W*.28} ${H*.82}L-20 ${H*.86}Z`,"#9B7658",C.ink,2);
-  for(let i=0;i<5;i++) at(W*(.015+i*.045),H*(.62+(i%2)*.018),.62,0,()=>drawProduct(ctx,i*7,0,i,1,70+i));
+  for(let i=0;i<5;i++) at(ctx,W*(.015+i*.045),H*(.62+(i%2)*.018),.62,0,()=>drawProduct(ctx,0,0,i,1,70+i));
   drawDestination(ctx,W,H,.96);
 }
 function drawRouteShelves(ctx,W,H,t,featured=false){

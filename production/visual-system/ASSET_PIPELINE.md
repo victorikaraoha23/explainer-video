@@ -25,7 +25,7 @@ The current image worker is a generation primitive, not a complete asset pipelin
 
 ## Layer contract
 
-Use only the layers needed by the shot. Each scene-spec image layer may declare a `role` and a `parallax` multiplier (0–2; default 1). Depth remains the back-to-front sort key; role is semantic metadata, not a substitute for depth. Transparent PNGs are required for independently moving cut-outs. The renderer composites each layer separately and applies its own camera transform.
+Use only the layers needed by the shot. Each scene-spec image layer may declare a `role` and a `parallax` multiplier (0–2; default 1). Depth remains the back-to-front sort key; role is semantic metadata, not a substitute for depth. Transparent PNG or SVG assets are supported for independently moving cut-outs. SVG is preferred for deterministic, low-cost vector foreground elements; use raster cut-outs for painterly subjects that need organic texture. The renderer composites each layer separately and applies its own camera transform.
 
 - bg_far: sky, distant skyline or landscape.
 - bg_mid: room walls, shelves, buildings or furniture.
@@ -40,6 +40,7 @@ Do not split every illustration into dozens of layers. Only separate elements th
 ## File conventions
 
 - Raster artwork: PNG, sRGB; preferably 2× final display size for camera pushes.
+- Vector cut-outs: SVG with a transparent viewBox; avoid embedded external resources and fonts.
 - Transparent moving elements: true alpha channel; no fake checkerboard transparency.
 - Keep approved source artwork and prepared layers under assets/visual/ or in R2.
 - Stable IDs: environment.<location>.<layer>.png, subject.<entity>.<view>.png, prop.<name>.<state>.png.

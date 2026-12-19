@@ -64,3 +64,5 @@ jobs:
           path: output/01-sleeping-city.png
           if-no-files-found: error
           retention-days: 3
+
+# Smoke test retrigger after correcting the FLUX.2 multipart adapter.

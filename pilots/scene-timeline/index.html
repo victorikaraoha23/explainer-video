@@ -11,47 +11,54 @@
 import { ExplainerStage } from "../../core/runtime/stage.js";
 import { createSceneSequenceRenderer } from "../../core/runtime/scene-sequence.js";
 
-const params = new URLSearchParams(location.search);
-const manifestUrl = new URL(params.get("timeline") || "../../production/visual-system/timelines/lighthouse-motion-benchmark.json", location.href);
-const manifestResponse = await fetch(manifestUrl);
-if (!manifestResponse.ok) throw new Error(`Could not load timeline: HTTP ${manifestResponse.status}`);
-const manifest = await manifestResponse.json();
-if (manifest.schemaVersion !== 1 || manifest.aspect !== "9:16" || !Array.isArray(manifest.scenes) || !manifest.scenes.length) {
-  throw new Error("Invalid scene timeline manifest");
-}
-const specs = await Promise.all(manifest.scenes.map(async (entry) => {
-  if (!entry || typeof entry.spec !== "string" || entry.spec.startsWith("/") || entry.spec.includes("..") || /^[a-z]+:/i.test(entry.spec)) {
-    throw new Error("Timeline contains an unsafe scene-spec path");
+async function main() {
+  const params = new URLSearchParams(location.search);
+  const manifestUrl = new URL(params.get("timeline") || "../../production/visual-system/timelines/lighthouse-motion-benchmark.json", location.href);
+  const manifestResponse = await fetch(manifestUrl);
+  if (!manifestResponse.ok) throw new Error(`Could not load timeline: HTTP ${manifestResponse.status}`);
+  const manifest = await manifestResponse.json();
+  if (manifest.schemaVersion !== 1 || manifest.aspect !== "9:16" || !Array.isArray(manifest.scenes) || !manifest.scenes.length) {
+    throw new Error("Invalid scene timeline manifest");
   }
-  const response = await fetch(new URL(entry.spec, manifestUrl));
-  if (!response.ok) throw new Error(`Could not load scene spec ${entry.spec}: HTTP ${response.status}`);
-  return response.json();
-}));
-const duration = specs.reduce((sum, spec) => sum + Number(spec.duration || 0), 0);
-const chapters = specs.map((spec, index) => ({
-  title: manifest.scenes[index].title || spec.id,
-  start: specs.slice(0, index).reduce((sum, item) => sum + item.duration, 0),
-  end: specs.slice(0, index + 1).reduce((sum, item) => sum + item.duration, 0),
-}));
-const stage = new ExplainerStage({
-  aspect: "9:16",
-  duration,
-  title: manifest.title || manifest.id,
-  id: manifest.id,
-  bg: specs[0].background,
-  chapters,
-  events: manifest.events || [],
-});
-stage.meta.narration = manifest.narration || "";
-stage.meta.lang = manifest.lang || "en";
-stage.meta.bgm = manifest.bgm || "editorial_pulse";
-const renderer = createSceneSequenceRenderer(stage, specs, {
-  assetBase: new URL("../../", location.href).href,
-});
-await renderer.ready;
-stage.start((time) => {
-  renderer.draw(time);
-  stage.drawCaptions(time);
+  const specs = await Promise.all(manifest.scenes.map(async (entry) => {
+    if (!entry || typeof entry.spec !== "string" || entry.spec.startsWith("/") || entry.spec.includes("..") || /^[a-z]+:/i.test(entry.spec)) {
+      throw new Error("Timeline contains an unsafe scene-spec path");
+    }
+    const response = await fetch(new URL(entry.spec, manifestUrl));
+    if (!response.ok) throw new Error(`Could not load scene spec ${entry.spec}: HTTP ${response.status}`);
+    return response.json();
+  }));
+  const duration = specs.reduce((sum, spec) => sum + Number(spec.duration || 0), 0);
+  const chapters = specs.map((spec, index) => ({
+    title: manifest.scenes[index].title || spec.id,
+    start: specs.slice(0, index).reduce((sum, item) => sum + item.duration, 0),
+    end: specs.slice(0, index + 1).reduce((sum, item) => sum + item.duration, 0),
+  }));
+  const stage = new ExplainerStage({
+    aspect: "9:16",
+    duration,
+    title: manifest.title || manifest.id,
+    id: manifest.id,
+    bg: specs[0].background,
+    chapters,
+    events: manifest.events || [],
+  });
+  stage.meta.narration = manifest.narration || "";
+  stage.meta.lang = manifest.lang || "en";
+  stage.meta.bgm = manifest.bgm || "editorial_pulse";
+  const renderer = createSceneSequenceRenderer(stage, specs, {
+    assetBase: new URL("../../", location.href).href,
+  });
+  await renderer.ready;
+  stage.start((time) => {
+    renderer.draw(time);
+    stage.drawCaptions(time);
+  });
+}
+main().catch((error) => {
+  window.__SCENE_PLAYER_ERROR__ = error?.stack || String(error);
+  document.body.dataset.scenePlayerError = "true";
+  console.error("Scene timeline initialization failed:", error);
 });
 </script>
 </body>

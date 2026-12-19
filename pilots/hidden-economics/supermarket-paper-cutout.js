@@ -247,8 +247,6 @@ function sceneOne(stage, ctx, t, W, H, P) {
     drawShopper(ctx, W*.39, H*.74, 1.05, t*1.1, ease(3.1, 4.6, t), 0);
     drawCart(ctx, W*.62, H*.79, .92, t, false);
   }
-  // The camera pushes forward while the distant carton stays anchored.
-  stage.useCamera({ zoom: 1 + .018 * reveal, y: -H*.012*reveal, t }, () => {});
 }
 
 function sceneTwo(stage, ctx, t, W, H, P) {
@@ -327,12 +325,22 @@ function drawScene(stage, time) {
   ctx.clearRect(0, 0, W, H);
   const scene = time < 8 ? 0 : time < 19 ? 1 : 2;
   const local = scene === 0 ? time : scene === 1 ? time - 8 : time - 19;
-  // The paper-cut scene is drawn on its own deterministic canvas pass.
-  if (scene === 0) sceneOne(stage, ctx, local, W, H, P);
-  else if (scene === 1) sceneTwo(stage, ctx, local, W, H, P);
-  else sceneThree(stage, ctx, local, W, H, P);
-  drawPaper(ctx, W, H, .2);
-  ctx.restore();
+  // Camera movement is applied to the illustration plane; captions stay screen-space.
+  const zoom = scene === 0 ? 1 + .018 * ease(0, 7.5, local)
+    : scene === 1 ? 1.015 + .012 * Math.sin(Math.PI * ease(0, 11, local))
+    : 1 + .012 * ease(0, 8, local);
+  const cameraX = scene === 1 ? (ease(0, 11, local) - .5) * W * .035 : 0;
+  stage.useCamera({ zoom, x: cameraX * 1.6, t: time }, () => {
+    ctx.save();
+    ctx.scale(1.6, 1.6);
+    ctx.clearRect(0, 0, W, H);
+    // The paper-cut scene is drawn on its own deterministic canvas pass.
+    if (scene === 0) sceneOne(stage, ctx, local, W, H, P);
+    else if (scene === 1) sceneTwo(stage, ctx, local, W, H, P);
+    else sceneThree(stage, ctx, local, W, H, P);
+    drawPaper(ctx, W, H, .2);
+    ctx.restore();
+  });
 }
 
 export function createSupermarketPaperCutout(stage) {

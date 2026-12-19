@@ -3,8 +3,17 @@ name: Validate Scene Specification Runtime
 on:
   push:
     branches:
+      - main
       - main-production-integration
-      - main-production-integration
+    paths:
+      - "core/runtime/scene-spec.js"
+      - "core/tests/scene-spec.test.mjs"
+      - "production/visual-system/scene-spec.schema.json"
+      - "production/visual-system/examples/**"
+      - ".github/workflows/scene-spec-validation.yml"
+  pull_request:
+    branches:
+      - main
     paths:
       - "core/runtime/scene-spec.js"
       - "core/tests/scene-spec.test.mjs"

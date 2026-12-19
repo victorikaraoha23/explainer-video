@@ -3,7 +3,17 @@ name: Render JSON Scene Specification Pilot
 on:
   push:
     branches:
+      - main
       - main-production-integration
+    paths:
+      - "pilots/scene-spec/**"
+      - "core/runtime/scene-spec.js"
+      - "production/visual-system/scene-spec.schema.json"
+      - "production/visual-system/examples/**"
+      - ".github/workflows/scene-spec-render.yml"
+  pull_request:
+    branches:
+      - main
     paths:
       - "pilots/scene-spec/**"
       - "core/runtime/scene-spec.js"

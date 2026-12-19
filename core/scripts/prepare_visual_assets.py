@@ -5,7 +5,6 @@ import hashlib
 import json
 import os
 from pathlib import Path
-import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request

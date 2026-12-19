@@ -61,7 +61,7 @@
     {
       "id": "reveal",
       "type": "text",
-      "text": "THE STORE IS SELLING YOUR ATTENTION.",
+      "text": "THE STORE COMPETES FOR YOUR ATTENTION.",
       "x": 540,
       "y": 1370,
       "depth": 0.9,
@@ -74,7 +74,7 @@
     {
       "id": "payoff",
       "type": "text",
-      "text": "Not just the groceries.",
+      "text": "Displays can influence what you notice and buy.",
       "x": 540,
       "y": 1460,
       "depth": 0.9,
@@ -87,7 +87,7 @@
     {
       "id": "closing",
       "type": "text",
-      "text": "A QUICK TRIP BECOMES A BIGGER BASKET.",
+      "text": "BUT LAYOUT DOES NOT CONTROL EVERY SHOPPER.",
       "x": 540,
       "y": 1590,
       "depth": 0.9,

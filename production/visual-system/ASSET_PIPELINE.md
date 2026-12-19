@@ -82,14 +82,10 @@ Do not split every illustration into dozens of layers by default. Only separate 
 - Keep a per-asset and per-finished-minute cost ledger once a provider is selected.
 - Do not assume a $1/day budget is feasible until measured. A benchmark must record asset-generation cost, render time, storage and retry waste.
 
-## First benchmark scope
+## Lighthouse benchmark scope
 
-Produce a 15–20 second sequence from the opening of “What If Every AI Woke Up at the Same Time?” It must include:
-- A richly illustrated sleeping city at 2:17 a.m.
-- A coherent bedroom environment with the same teenager across shots.
-- Phone, laptop and smart speaker as designed props.
-- A meaningful sequence of devices waking, with screen light affecting the room and character.
-- At least one establishing shot, one medium character shot and one close-up/detail insert.
-- Multiplane depth, motivated camera movement and purposeful secondary motion.
+The current benchmark is “The Lighthouse That Forgot the Sea”. The approved storyboard contains five 1008×1792 illustrations stored in private R2 under `benchmarks/lighthouse-that-forgot-the-sea/`.
 
-Do not expand to 90 seconds until the benchmark passes the visual acceptance gate.
+The first motion test is a 20-second vertical sequence using the first three images. It tests motivated camera movement, a rotating illustrated lighthouse beam, lens illumination/fade, storm rain and the appearance of the shoreline lights. The current images are flattened; this first pass is a motion-compositing test, not a claim of full multiplane 2.5D separation.
+
+Next production gate: inspect the rendered MP4 at full resolution. If the motion test passes, prepare independent foreground, midground, lighthouse/lens and atmospheric layers for the full film. Do not scale to 90 seconds until the motion benchmark passes creative QA.

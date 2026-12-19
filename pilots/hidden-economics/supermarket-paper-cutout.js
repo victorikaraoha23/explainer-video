@@ -251,12 +251,12 @@ function sceneOne(stage, ctx, t, W, H, P) {
   if (P) {
     text(stage, "JUST ONE THING.", W*.5, H*.105, 35, COLORS.indigo, "center", W*.8);
     text(stage, "MILK.", W*.5, H*.155, 70, COLORS.terracotta, "center", W*.8);
-    drawShopper(ctx, W*.47, H*.77, 1.08, t*1.1, ease(3.1, 4.6, t), 0);
-    drawCart(ctx, W*.7, H*.82, .9, t, false);
+    drawShopper(ctx, W*.43, H*.755, 1.72, t*1.1, ease(3.1, 4.6, t), 0);
+    drawCart(ctx, W*.72, H*.82, 1.22, t, false);
   } else {
     text(stage, "JUST ONE THING.", W*.5, H*.12, 36, COLORS.indigo, "center", W*.7);
-    drawShopper(ctx, W*.39, H*.74, 1.05, t*1.1, ease(3.1, 4.6, t), 0);
-    drawCart(ctx, W*.62, H*.79, .92, t, false);
+    drawShopper(ctx, W*.37, H*.74, 1.58, t*1.1, ease(3.1, 4.6, t), 0);
+    drawCart(ctx, W*.65, H*.79, 1.18, t, false);
   }
 }
 
@@ -266,8 +266,8 @@ function sceneTwo(stage, ctx, t, W, H, P) {
   const shopperX = mix(W*.27, W*.65, ease(.4, 8.8, t));
   const shopperY = P ? H*.73 : H*.71;
   // Product movement stays attached to the shelf planes; no floating props.
-  drawShopper(ctx, shopperX, shopperY, P ? 1.08 : 1.02, t*1.25, 0, ease(7.3, 9.6, t));
-  drawCart(ctx, shopperX + (P ? 95 : 104), shopperY + 73, P ? .84 : .78, t, false);
+  drawShopper(ctx, shopperX, shopperY, P ? 1.58 : 1.25, t*1.25, 0, ease(7.3, 9.6, t));
+  drawCart(ctx, shopperX + (P ? 158 : 132), shopperY + 92, P ? 1.08 : .92, t, false);
   if (P) {
     text(stage, "THE LONG WAY", W*.5, H*.115, 39, COLORS.indigo, "center", W*.86);
     text(stage, "PAST MORE SHELVES.", W*.5, H*.16, 32, COLORS.terracotta, "center", W*.9);

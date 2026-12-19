@@ -30,7 +30,7 @@ jobs:
             -H "Content-Type: application/json" \
             --data-binary @- <<'JSON'
           {
-            "key": "benchmark/ai-woke-up/01-sleeping-city.png",
+            "key": "benchmark/ai-woke-up/01-sleeping-city.jpg",
             "width": 1008,
             "height": 1792,
             "prompt": "Create a richly illustrated cinematic editorial cutout animation background plate, vertical 9:16. A quiet modern city at 2:17 AM seen from an elevated rooftop, layered foreground rooftops, middle-distance apartment blocks, distant skyline fading into a deep midnight indigo sky. A few warm amber windows glow. Fine irregular ink contours, matte painted pigment, subtle tactile paper grain, sophisticated limited palette of midnight indigo, muted teal, dusty violet and warm amber. Beautiful hand-crafted storybook editorial illustration, atmospheric depth, carefully composed silhouettes, no text, no letters, no logos, no UI, no collage panels. Keep the lower quarter visually calm for captions."
@@ -39,29 +39,47 @@ jobs:
           )"
           printf '%s\n' "$response" | jq .
           key="$(printf '%s' "$response" | jq -er '.key')"
-          test "$key" = "benchmark/ai-woke-up/01-sleeping-city.png"
+          test "$key" = "benchmark/ai-woke-up/01-sleeping-city.jpg"
           curl --fail-with-body --silent --show-error \
             --max-time 120 \
             -H "Authorization: Bearer $IMAGE_API_TOKEN" \
             "https://animation-image-generator.victorikaraoha23.workers.dev/assets/$key" \
-            -o output/01-sleeping-city.png
-          file output/01-sleeping-city.png
+            -o output/01-sleeping-city.jpg
+          file output/01-sleeping-city.jpg
           python - <<'PY'
           from pathlib import Path
           import struct
-          p = Path("output/01-sleeping-city.png")
+          p = Path("output/01-sleeping-city.jpg")
           data = p.read_bytes()
-          assert data[:8] == b"\x89PNG\r\n\x1a\n", "Not a PNG"
-          width, height = struct.unpack(">II", data[16:24])
+          assert data[:3] == b"\xff\xd8\xff", "Not a JPEG"
+          # Read JPEG dimensions from a Start Of Frame marker.
+          offset = 2
+          width = height = None
+          while offset < len(data):
+              if data[offset] != 0xFF:
+                  offset += 1
+                  continue
+              while offset < len(data) and data[offset] == 0xFF:
+                  offset += 1
+              marker = data[offset]
+              offset += 1
+              if marker in (0xD8, 0xD9) or 0xD0 <= marker <= 0xD7:
+                  continue
+              segment_length = struct.unpack(">H", data[offset:offset+2])[0]
+              if marker in (0xC0, 0xC1, 0xC2, 0xC3, 0xC5, 0xC6, 0xC7, 0xC9, 0xCA, 0xCB, 0xCD, 0xCE, 0xCF):
+                  height, width = struct.unpack(">HH", data[offset+3:offset+7])
+                  break
+              offset += segment_length
+          assert width is not None and height is not None, "JPEG dimensions not found"
           assert (width, height) == (1008, 1792), (width, height)
           assert len(data) > 100_000, f"Unexpectedly small image: {len(data)} bytes"
-          print(f"Validated PNG: {width}x{height}, {len(data):,} bytes")
+          print(f"Validated JPEG: {width}x{height}, {len(data):,} bytes")
           PY
       - name: Upload generated image
         uses: actions/upload-artifact@v4
         with:
           name: cloudflare-one-image-smoke-test
-          path: output/01-sleeping-city.png
+          path: output/01-sleeping-city.jpg
           if-no-files-found: error
           retention-days: 3
 

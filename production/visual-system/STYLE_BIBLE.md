@@ -1,103 +1,90 @@
-# Visual Production Bible — Editorial Cutout
+# Vikara Visual Production Bible — Hidden Economics
 
-**Status:** Mandatory visual direction for all narrative pilots  
-**Target:** 9:16 portrait, 1080×1920, 30 FPS  
-**Primary visual language:** Original cinematic editorial cutout illustration, based on the repository's `teded-editorial-cutout` technique. This is a style direction, not a recreation of any specific studio's characters or artwork.
+**Status:** Locked creative direction for all channel pilots
+**Format:** Vertical 9:16, 1080×1920, 30 FPS
+**Initial pilot:** 30 seconds for pipeline verification; target episodes are 1–3 minutes after the visual and cost gates pass.
+**Channel premise:** Explain the hidden economics of everyday life — business models, money, technology, consumer psychology and the systems shaping ordinary decisions.
 
-## Non-negotiable visual identity
+## Creative identity
 
-The film must look like a sequence of carefully art-directed illustrated tableaux brought to life as layered paper theatre. It must not look like a UI demo, slideshow, generic motion graphics, neon dashboard, flat icon animation, or primitive-shape screensaver.
+Create original cinematic editorial explainer videos. The visual language combines illustrated environments and objects with precise motion graphics: diagrams, maps, charts, labels, kinetic typography, camera moves and transitions.
 
-Every shot needs:
-- A fully designed environment with foreground, midground and background.
-- A clear focal subject and readable silhouette at phone size.
-- Expressive, story-specific characters or objects with believable scale and material.
-- Fine, slightly irregular ink contours; large intentional pigment shapes; selective secondary cut-shape shading.
-- Visible depth from overlap, scale, atmospheric value and parallax.
-- Motivated camera framing and a specific visual action.
-- A deliberate composition with negative space reserved for captions.
+The film should feel like a premium illustrated editorial story, not a generic AI slideshow, talking-head substitute, dashboard, icon pack or sequence of disconnected text cards.
+
+### Visual hierarchy
+
+1. **Story illustration:** the setting, person, product or system that makes the idea tangible.
+2. **Explanatory graphics:** charts, flows, maps, comparisons and diagrams that clarify the mechanism.
+3. **Typography:** short labels, numbers and emphasis; never a substitute for the story.
+4. **Motion:** camera movement, parallax, object action, reveals and transitions with a clear narrative purpose.
+
+Do not force a character into every shot. A supermarket aisle, a receipt, a phone, a delivery network or a moving price tag can be the protagonist.
 
 ## Art direction
 
 ### Illustration treatment
-- Hand-painted editorial illustration with cut-paper construction.
-- Organic silhouettes and subtle contour irregularity; avoid sterile geometric primitives.
-- Matte pigment, restrained paper grain and occasional short paper fibres.
-- Use secondary shapes for cheek, clothing, foliage, architecture and cast shadows.
-- Grain must be deterministic and stationary in world space; never shimmer per frame.
-- Avoid glossy 3D plastic, photorealistic stock imagery, generic vector icons and excessive gradients.
+- Original editorial cut-paper illustration with matte pigment and fine, slightly irregular ink contours.
+- Layered foreground, midground and background; visible depth through overlap, scale, value and parallax.
+- Selective secondary cut-shape shading and restrained paper grain.
+- Objects should have tactile, recognizable silhouettes and deliberate proportions.
+- Generated artwork must be composed for the exact shot and leave negative space for captions and graphic overlays.
+- Keep artwork free of baked-in text, labels, logos and numerical claims. Add those deterministically in the renderer.
+- Avoid generic stock-photo collages, glossy plastic 3D, default AI-video morphing, neon dashboard aesthetics and decorative particles.
 
 ### Palette
-Use the selected style's palette as the foundation, adapted per story:
-- Sage `#A5AF9D`, olive `#5C6D45`
-- Celadon `#86AEA2`, teal `#5FB7A5`
-- Peach `#F4AC9C`, terracotta `#D76343`
-- Powder blue `#B5DAE3`, indigo `#272849`
-- Straw `#DACD7E`, amber `#F3AF45`
-- Deep ink `#321F19`
+Use a consistent warm editorial palette:
+- Warm paper #F4EBDD
+- Ink #292521
+- Deep indigo #272849
+- Sage #A5AF9D
+- Celadon #86AEA2
+- Muted teal #4E8981
+- Terracotta #D76343
+- Peach #F4AC9C
+- Amber #F3AF45
+- Straw #DACD7E
 
-For techno-thriller scenes, retain the pigment/cut-paper treatment and warm/cool contrast. Night scenes may use indigo, muted blue-green and warm window/lamplight. Cyan is an accent, not the entire palette. Do not turn every frame into a black background with glowing outlines.
+Use warm paper and ink as the base. Use terracotta and amber to highlight friction, cost, incentives or the key reveal. Teal and sage support neutral systems. Avoid using every accent in every frame.
 
 ### Lighting and atmosphere
-Lighting is illustrated, not physically rendered: broad warm/cool light shapes, layered shadows, window beams, mist, rain and silhouettes. Every effect must have a source and story purpose.
+Use illustrated light, broad pigment shapes, atmospheric value and intentional shadows. Light should support the story and maintain readable contrast on a phone screen.
 
-## Character continuity
+## Motion language
 
-Create a character sheet before production. Lock:
-- Face shape, skin tone, hair silhouette, age impression and body proportions.
-- Wardrobe colors and construction.
-- Front, profile and three-quarter views.
-- Neutral, curious, worried, startled and relieved expressions.
-- Standing, seated, reaching, turning and phone-holding poses.
+- Use 2.5D multiplane parallax for illustrated environments and object layers.
+- Use slow, motivated camera pushes, pans and tracking moves; do not add constant zoom drift.
+- Animate objects when their movement explains a mechanism: products enter a basket, money flows between parties, a route branches, a price changes.
+- Use charts and diagrams for causal explanation, not decoration.
+- Reveal information in a deliberate sequence. A graphic should enter when the narration introduces it and leave when it stops being useful.
+- Use easing, anticipation, follow-through and settling. Avoid random jitter and arbitrary bounce.
+- Full skeletal character rigs are not a first-milestone requirement. Use simple articulated actions only when a character materially improves the explanation.
 
-Do not regenerate the protagonist independently for each shot. Reuse the same approved source artwork and articulated components. Character changes require an explicit continuity update.
+## Story structure
 
-## Shot design
+For a 60–120 second short:
+- **0–4s — Hook:** a surprising question, contradiction or concrete visual.
+- **4–18s — Setup:** establish the familiar situation and the tension.
+- **18–65s — Mechanism:** explain how the system works, one visual beat at a time.
+- **65–95s — Reveal:** show the incentive, trade-off or hidden consequence.
+- **Final beat — Payoff:** leave one memorable insight, not a generic subscribe request.
 
-A 90-second film is not eight static scenes. Build a sequence of motivated shots:
-- Establishing wides to orient the viewer.
-- Medium shots for character action and relationships.
-- Close-ups for emotional decisions and important objects.
-- Detail inserts for story evidence.
-- Transitions motivated by movement, shape, light or sound.
+For 1–3 minute episodes, expand the mechanism with additional evidence and visual beats; do not pad scenes.
 
-Change the focal state roughly every 3–5 seconds, but let important emotional beats breathe. Use camera pushes, pans, tracking and controlled reframing only when they clarify the story. Avoid constant zoom drift.
+## Factual and visual integrity
 
-Each shot must answer:
-1. What does the viewer need to understand?
-2. What is the dominant visual action?
-3. What should the viewer feel?
-4. Where should the eye look first?
-5. What changes between the first and last frame?
+- Every factual number, comparison, quote and causal claim must be supported by research recorded with the script.
+- Never invent chart values to make a visual more compelling.
+- Distinguish measured data from conceptual diagrams. Label illustrative diagrams when a viewer could mistake them for measured data.
+- Do not imitate another channel's scripts, artwork, branding, characters or exact visual identity. References guide storytelling and clarity only.
 
-## Motion principles
+## Production acceptance gate
 
-Animate illustrated assets; do not redraw the entire scene from basic shapes.
-- 2.5D multiplane parallax for foreground, character/action plane and distant environment.
-- Articulated character rigs for head, torso, arms, hands and selected facial features.
-- Object interaction: touch, grip, tilt, bounce, screen illumination and environmental response.
-- Secondary motion: hair, clothing, curtains, foliage, rain and loose objects.
-- Ease-in/ease-out and anticipation, follow-through, overshoot and settling where appropriate.
-- Camera movement must preserve composition and caption-safe space.
-- Use Three.js only for selected spatial effects or camera/depth support; the illustration remains the visual source of truth.
-
-No decorative particles, random glitches or camera shake unless the story motivates them.
-
-## Typography and captions
-
-The existing narration, audio, subtitle and caption pipeline is approved and must remain unchanged unless a separate defect is demonstrated. Artwork must be composed around the current caption-safe area. Do not bake duplicate captions into artwork.
-
-In-scene text is rare and must be legible, short and part of the world (for example, a phone notification). Do not use text cards as a substitute for visual storytelling.
-
-## Acceptance gate
-
-Reject a shot if any of these are true:
-- It could be mistaken for a generic app explainer or a basic Canvas demo.
-- The setting is absent or represented by a flat empty background.
-- Characters are inconsistent, static or lack a readable action.
-- The visual does not communicate the narration without relying entirely on captions.
-- Depth is missing or all elements sit on one plane.
-- Composition is cluttered, too sparse, or caption-obstructed.
-- Motion is decorative rather than motivated.
-
-Automated readcheck is necessary for technical correctness but cannot approve art direction. Every benchmark requires contact-sheet review and full playback review.
+A pilot is not approved until:
+- The hook is understandable with sound off.
+- The central mechanism is visually explained, not merely narrated.
+- The focal subject is legible at phone size.
+- Composition and captions stay inside the safe area.
+- Scene transitions preserve visual continuity.
+- No chart or statistic is unsupported.
+- The full video has been watched, not just checked by automated metrics.
+- The actual generation, render and storage costs are recorded.

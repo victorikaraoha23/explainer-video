@@ -12,11 +12,11 @@ import { fileURLToPath } from "node:url";
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO = path.resolve(HERE, "../..");
 const KEY = process.env.POLLINATIONS_API_KEY;
-const MODEL = process.env.POLLINATIONS_IMAGE_MODEL || "recraft/recraft-v4.1-pro-vector";
+const MODEL = process.env.POLLINATIONS_IMAGE_MODEL || "bytedance-seed/seedream-5-5";
 const API = "https://gen.pollinations.ai/v1/images/generations";
 const jobsPath = path.join(HERE, "benchmark-prompts.json");
 const outputDir = path.join(REPO, "assets/visual/ai-woke-up");
-const maxImages = Number(process.env.MAX_IMAGES || 5);
+const maxImages = Number(process.env.MAX_IMAGES || 5);\nconst STYLE_PROMPT = "Original cinematic editorial cut-paper illustration, hand-painted matte pigment, fine irregular ink contours, expressive organic silhouettes, carefully layered foreground/midground/background, subtle stationary paper grain, secondary cut-shape shading, sophisticated storybook art direction. Use a restrained palette of deep indigo, muted teal, sage, warm amber and restrained cyan. Premium illustrated editorial animation artwork; not a UI mockup, generic vector icon art, photorealism, glossy 3D or neon cyberpunk.";
 
 if (!KEY) {
   console.error("Missing POLLINATIONS_API_KEY. Add it as a secret; do not pass it as a CLI argument.");
@@ -44,12 +44,12 @@ function extractImage(payload) {
 }
 
 async function requestImage(job, index) {
-  const prompt = [job.stylePrompt, job.prompt, "Portrait 9:16 composition. No captions, no lettering, no logos, no watermark. Keep the lower 22 percent visually quiet for subtitles."].filter(Boolean).join("\n\n");
+  const prompt = [STYLE_PROMPT, job.prompt, "Portrait 9:16 composition. No captions, no lettering, no logos, no watermark. Keep the lower 22 percent visually quiet for subtitles."].filter(Boolean).join("\n\n");
   const body = {
     model: MODEL,
     prompt,
     n: 1,
-    size: "1024x1792",
+    size: "1024x1792",\n    resolution: "2k",
     quality: "high",
     output_format: "png",
     response_format: "b64_json",

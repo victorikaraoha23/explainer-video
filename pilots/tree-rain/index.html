@@ -8,7 +8,7 @@
 <body>
 <script type="module">
 import { ExplainerStage } from '/core/runtime/stage.js';
-import { ease, lerp, clamp, createRng } from '/core/runtime/motion.js';
+import { smoothstep as ease, lerp, clamp, createRng } from '/core/runtime/motion.js';
 
 const stage = new ExplainerStage({
   id:'tree-that-makes-its-own-rain',
@@ -103,7 +103,7 @@ function drawScene(t,st){
     // Rain falls in deterministic diagonal strokes.
     for(let i=0;i<70;i++){const x=(i*83)%W,y=(i*137+t*115)%900;line(x,y,x-10,y+25,'#C6E4E5',2.5);}
     text(st,'THE FOREST IS PART OF THE WATER CYCLE',W/2,104,24,'#FFF5DE');
-    if(u>.62){c.fillStyle='rgba(28,51,47,.25)';c.fillRect(0,0,W,H);text(st,'THE QUIETEST THINGS CAN HAVE\nTHE BIGGEST INFLUENCE.',W/2,570,29,'#FFF5DE');}
+    if(u>.62){c.fillStyle='rgba(28,51,47,.25)';c.fillRect(0,0,W,H);text(st,'THE QUIETEST THINGS CAN HAVE',W/2,550,27,'#FFF5DE');text(st,'THE BIGGEST INFLUENCE.',W/2,595,27,'#FFF5DE');}
   }
   c.restore();
 }

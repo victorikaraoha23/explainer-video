@@ -222,7 +222,7 @@ def synthesize_gemini_tts(text: str, out_wav: str, api_key: str, model_id: str, 
         with open(out_wav, "wb") as f:
             f.write(audio_bytes)
     else:
-        rate_match = re.search(r"(?:^|;)\\s*rate=(\\d+)", mime_type, re.IGNORECASE)
+        rate_match = re.search(r"(?:^|;)\s*rate=(\d+)", mime_type, re.IGNORECASE)
         sample_rate = int(rate_match.group(1)) if rate_match else 24000
         if len(audio_bytes) % 2:
             raise RuntimeError(f"Gemini returned odd-length PCM data ({len(audio_bytes)} bytes; mimeType={mime_type!r})")

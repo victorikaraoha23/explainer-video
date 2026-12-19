@@ -7,6 +7,8 @@ on:
     paths:
       - "core/runtime/scene-sequence.js"
       - "core/runtime/scene-spec.js"
+      - "core/render/render-video.mjs"
+      - "core/build-film.mjs"
       - "core/tests/scene-sequence.test.mjs"
       - "pilots/scene-timeline/**"
       - "production/visual-system/examples/**"

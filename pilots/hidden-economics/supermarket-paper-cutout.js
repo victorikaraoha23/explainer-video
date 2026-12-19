@@ -254,12 +254,7 @@ function sceneTwo(stage, ctx, t, W, H, P) {
   drawAisle(ctx, W, H, t, P, travel);
   const shopperX = mix(W*.27, W*.65, ease(.4, 8.8, t));
   const shopperY = P ? H*.73 : H*.71;
-  // A sequence of product shapes enters the foreground as the shopper passes.
-  for (let i = 0; i < 4; i++) {
-    const x = W * (.16 + i*.22) - travel * W*.055;
-    const y = P ? H*(.53 + (i%2)*.055) : H*(.48 + (i%2)*.04);
-    at(ctx, x, y, .78 + .09*(i%2), 0, () => drawProduct(ctx, 0, 0, i+1, 1, i+11));
-  }
+  // Product movement stays attached to the shelf planes; no floating props.
   drawShopper(ctx, shopperX, shopperY, P ? 1.08 : 1.02, t*1.25, 0, ease(7.3, 9.6, t));
   drawCart(ctx, shopperX + (P ? 95 : 104), shopperY + 73, P ? .84 : .78, t, false);
   if (P) {

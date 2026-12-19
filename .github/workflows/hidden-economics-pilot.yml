@@ -99,14 +99,18 @@ jobs:
                   elif status == "404":
                       payload = {field: item[field] for field in ("prompt", "key", "width", "height", "seed")}
                       generated = subprocess.run(
-                          ["curl", "--fail", "--silent", "--show-error", "-X", "POST",
-                           "-H", "Authorization: Bearer " + token,
-                           "-H", "Content-Type: application/json",
-                           "--data-binary", json.dumps(payload), endpoint + "/generate"],
-                          check=True, capture_output=True, text=True, timeout=360,
-                      )
-                      print(f"Generated {item['file']}: {generated.stdout[:240]}")
-                      download = subprocess.run(
+                      ["curl", "--silent", "--show-error", "-X", "POST",
+                       "-H", "Authorization: Bearer " + token,
+                       "-H", "Content-Type: application/json",
+                       "--data-binary", json.dumps(payload),
+                       "-w", "\nHTTP_STATUS:%{http_code}", endpoint + "/generate"],
+                      check=True, capture_output=True, text=True, timeout=360,
+                  )
+                  body, status = generated.stdout.rsplit("\nHTTP_STATUS:", 1)
+                  print(f"Generation response for {item['file']}: HTTP {status}: {body[:500]}")
+                  if status not in ("200", "201"):
+                      raise RuntimeError(f"Image generation failed for {item['file']}: HTTP {status}: {body[:500]}")
+                  download = subprocess.run(
                           ["curl", "--fail", "--silent", "--show-error", "-o", temp.name,
                            "-H", "Authorization: Bearer " + token, asset_url],
                           check=True, capture_output=True, text=True, timeout=180,

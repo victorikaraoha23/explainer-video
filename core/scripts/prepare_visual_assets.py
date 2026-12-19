@@ -10,6 +10,7 @@ import urllib.parse
 import urllib.request
 
 MODEL = "@cf/black-forest-labs/flux-2-klein-4b"
+FALLBACK_MODEL = "black-forest-labs/flux.2-klein-4b"
 CACHE_SCHEMA = 1
 MIN_IMAGE_BYTES = 50_000
 
@@ -19,7 +20,7 @@ def cache_identity(item, regeneration_nonce=None):
         "cache_schema": CACHE_SCHEMA,
         "asset_identity": item["key"],
         "prompt": item["prompt"],
-        "model": MODEL,
+        "model": MODEL,\n        "fallback_model": FALLBACK_MODEL,
         "width": int(item["width"]),
         "height": int(item["height"]),
         "seed": item.get("seed"),

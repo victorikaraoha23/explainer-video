@@ -1,0 +1,92 @@
+name: Generate visual benchmark assets
+on:
+  push:
+    branches: [visual-production-system]
+    paths:
+      - ".github/workflows/generate-visual-benchmark.yml"
+      - "production/visual-system/benchmark-prompts.json"
+  workflow_dispatch:
+    inputs:
+      max_images:
+        description: "Maximum number of storyboard images to generate (1–5)"
+        required: true
+        default: "5"
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate storyboard images with Cloudflare Workers AI
+        env:
+          CLOUDFLARE_IMAGE_API_TOKEN: ${{ secrets.CLOUDFLARE_IMAGE_API_TOKEN }}
+          MAX_IMAGES: ${{ inputs.max_images || '5' }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'NODE'
+          import fs from "node:fs/promises";
+          import path from "node:path";
+          const endpoint = "https://animation-image-generator.victorikaraoha23.workers.dev";
+          const token = process.env.CLOUDFLARE_IMAGE_API_TOKEN;
+          const max = Number(process.env.MAX_IMAGES || 5);
+          if (!token) throw new Error("Missing CLOUDFLARE_IMAGE_API_TOKEN repository secret");
+          if (!Number.isInteger(max) || max < 1 || max > 5) throw new Error("MAX_IMAGES must be 1–5");
+          const jobs = JSON.parse(await fs.readFile("production/visual-system/benchmark-prompts.json", "utf8"));
+          if (!Array.isArray(jobs) || jobs.length !== 5) throw new Error("Expected five benchmark prompts");
+          const outDir = "assets/visual/ai-woke-up";
+          await fs.mkdir(outDir, {recursive:true});
+          for (let i=0; i<max; i++) {
+            const job = jobs[i];
+            const key = "benchmarks/ai-woke-up/" + job.file.replace(/\.png$/i, ".jpg");
+            const prompt = [
+              "Original cinematic editorial cut-paper illustration, hand-painted matte pigment, fine irregular ink contours, expressive organic silhouettes, carefully layered foreground, midground and background, subtle stationary paper grain, secondary cut-shape shading.",
+              "Premium storybook art direction. Restrained deep indigo, muted teal, sage, warm amber and restrained cyan palette. Strong visual hierarchy, sophisticated composition, believable anatomy and rich environmental detail.",
+              job.prompt,
+              "Portrait 9:16 composition. No captions, no lettering, no logos, no watermark. Keep the lower 22 percent visually quiet for subtitles."
+            ].join("\n\n");
+            console.log(`Generating ${i+1}/${max}: ${job.shot}`);
+            const generated = await fetch(endpoint + "/generate", {
+              method:"POST",
+              headers:{"authorization":`Bearer ${token}`,"content-type":"application/json"},
+              body:JSON.stringify({prompt,key,width:1008,height:1792}),
+              signal:AbortSignal.timeout(600000)
+            });
+            const resultText = await generated.text();
+            if (!generated.ok) throw new Error(`Worker generation failed (${generated.status}): ${resultText.slice(0,1000)}`);
+            const result = JSON.parse(resultText);
+            if (!result.ok || result.format !== "jpg" || result.width !== 1008 || result.height !== 1792) {
+              throw new Error("Worker returned unexpected image metadata: " + resultText.slice(0,1000));
+            }
+            const asset = await fetch(endpoint + "/assets/" + key.split("/").map(encodeURIComponent).join("/"), {
+              headers:{"authorization":`Bearer ${token}`},
+              signal:AbortSignal.timeout(120000)
+            });
+            if (!asset.ok) throw new Error(`R2 retrieval failed for ${key}: HTTP ${asset.status}`);
+            const bytes = Buffer.from(await asset.arrayBuffer());
+            if (bytes.length < 100000 || bytes[0] !== 0xff || bytes[1] !== 0xd8 || bytes[2] !== 0xff) {
+              throw new Error(`Retrieved object is not a valid JPEG: ${key} (${bytes.length} bytes)`);
+            }
+            const filename = job.file.replace(/\.png$/i, ".jpg");
+            await fs.writeFile(path.join(outDir, filename), bytes);
+            console.log(`Stored and retrieved ${filename}: ${bytes.length.toLocaleString()} bytes`);
+          }
+          NODE
+      - name: Validate generated image dimensions
+        run: |
+          set -euo pipefail
+          for image in assets/visual/ai-woke-up/*.jpg; do
+            test -f "$image"
+            dimensions="$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 "$image")"
+            test "$dimensions" = "1008x1792"
+            echo "Validated $image ($dimensions)"
+          done
+      - name: Upload storyboard images for visual review
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-woke-up-cloudflare-storyboard
+          path: assets/visual/ai-woke-up/*.jpg
+          if-no-files-found: error
+          retention-days: 7

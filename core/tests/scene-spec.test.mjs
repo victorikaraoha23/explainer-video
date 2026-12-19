@@ -33,3 +33,33 @@ assert.ok(Math.abs(evaluateBehavior({ type: "fade", start: 4.5, end: 7, from: 1,
 assert.equal(evaluateBehavior({ type: "fade", start: 1, end: 2, from: 0.25, to: 0.8 }, 0), 0.25);
 assert.equal(evaluateBehavior({ type: "fade", start: 1, end: 2, from: 0.25, to: 0.8 }, 3), 0.8);
 console.log(`[scene-spec] PASS: valid contract, ${invalidCases.length} rejection cases, and deterministic behaviours`);
+
+
+// A loaded image is not necessarily decoded and drawable yet. Readiness must wait for decode.
+const originalImage = globalThis.Image;
+const originalWindow = globalThis.window;
+let finishDecode;
+class DecodeDelayedImage {
+  naturalWidth = 100;
+  naturalHeight = 100;
+  set src(_value) { queueMicrotask(() => this.onload()); }
+  decode() { return new Promise((resolve) => { finishDecode = resolve; }); }
+}
+globalThis.Image = DecodeDelayedImage;
+globalThis.window = { location: { href: "https://example.test/pilots/scene-timeline/" } };
+try {
+  const { createSceneRenderer } = await import("../runtime/scene-spec.js");
+  const renderer = createSceneRenderer({}, spec, { assetBase: "https://example.test/" });
+  let ready = false;
+  renderer.ready.then(() => { ready = true; });
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(ready, false, "renderer readiness must wait for image decoding");
+  assert.equal(typeof finishDecode, "function", "image decode should have started");
+  finishDecode();
+  await renderer.ready;
+  assert.equal(ready, true, "renderer becomes ready after image decode");
+} finally {
+  globalThis.Image = originalImage;
+  if (originalWindow === undefined) delete globalThis.window;
+  else globalThis.window = originalWindow;
+}

@@ -34,22 +34,22 @@ function blob(ctx, points, fill, stroke = COLORS.ink, width = 2.2) {
     ctx.stroke();
   }
 }
-function path(ctx, d, fill, stroke = COLORS.ink, width = 2) {
+export function path(ctx, d, fill, stroke = COLORS.ink, width = 2) {
   const p = new Path2D(d);
   if (fill) { ctx.fillStyle = fill; ctx.fill(p); }
   if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.lineJoin = "round"; ctx.lineCap = "round"; ctx.stroke(p); }
 }
-function ellipse(ctx, x, y, rx, ry, fill, stroke = null, width = 1.8, rotation = 0) {
+export function ellipse(ctx, x, y, rx, ry, fill, stroke = null, width = 1.8, rotation = 0) {
   ctx.beginPath();
   ctx.ellipse(x, y, rx, ry, rotation, 0, Math.PI * 2);
   ctx.fillStyle = fill;
   ctx.fill();
   if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); }
 }
-function line(ctx, d, color = COLORS.ink, width = 2) {
+export function line(ctx, d, color = COLORS.ink, width = 2) {
   path(ctx, d, null, color, width);
 }
-function at(ctx, x, y, scale, rotation, draw, sy = scale) {
+export function at(ctx, x, y, scale, rotation, draw, sy = scale) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(rotation);
@@ -57,7 +57,7 @@ function at(ctx, x, y, scale, rotation, draw, sy = scale) {
   draw();
   ctx.restore();
 }
-function text(stage, str, x, y, size, color = COLORS.ink, align = "center", maxWidth = null) {
+export function text(stage, str, x, y, size, color = COLORS.ink, align = "center", maxWidth = null) {
   stage.drawText(str, x, y, {
     size, weight: 800, color, align, baseline: "middle",
     maxWidth, family: 'Georgia, "Times New Roman", serif',
@@ -87,14 +87,14 @@ function makePaper() {
 }
 const paper = makePaper();
 
-function drawPaper(ctx, W, H, alpha = .28) {
+export function drawPaper(ctx, W, H, alpha = .28) {
   ctx.save();
   ctx.globalAlpha = alpha;
   ctx.drawImage(paper, 0, 0, W, H);
   ctx.restore();
 }
 
-function drawMilk(ctx, x, y, s = 1, tilt = 0) {
+export function drawMilk(ctx, x, y, s = 1, tilt = 0) {
   at(ctx, x, y, s, tilt, () => {
     path(ctx, "M-24-49L-10-68L20-62L28-45L26 47Q2 57-27 45Z", "#F7F0D9", COLORS.ink, 2.4);
     path(ctx, "M-24-49L-10-68L20-62L28-45L-1-39Z", "#E2D5B7", COLORS.ink, 1.6);
@@ -106,7 +106,7 @@ function drawMilk(ctx, x, y, s = 1, tilt = 0) {
   });
 }
 
-function drawProduct(ctx, x, y, kind, s = 1, seed = 1) {
+export function drawProduct(ctx, x, y, kind, s = 1, seed = 1) {
   const rng = createRng(seed);
   at(ctx, x, y, s, (rng() - .5) * .08, () => {
     if (kind % 4 === 0) {
@@ -129,7 +129,7 @@ function drawProduct(ctx, x, y, kind, s = 1, seed = 1) {
   });
 }
 
-function drawShelf(ctx, x, y, width, height, seed, front = false) {
+export function drawShelf(ctx, x, y, width, height, seed, front = false) {
   const rng = createRng(seed);
   ctx.save();
   ctx.translate(x, y);
@@ -149,7 +149,7 @@ function drawShelf(ctx, x, y, width, height, seed, front = false) {
   ctx.restore();
 }
 
-function drawAisle(ctx, W, H, t, portrait, depthShift = 0) {
+export function drawAisle(ctx, W, H, t, portrait, depthShift = 0) {
   const horizon = portrait ? H * .38 : H * .32;
   const ceiling = ctx.createLinearGradient(0, 0, 0, horizon);
   ceiling.addColorStop(0, "#E4D6BD"); ceiling.addColorStop(1, "#C7B99F");
@@ -180,7 +180,7 @@ function drawAisle(ctx, W, H, t, portrait, depthShift = 0) {
   }
 }
 
-function drawShopper(ctx, x, y, s, walk, reach = 0, turn = 0) {
+export function drawShopper(ctx, x, y, s, walk, reach = 0, turn = 0) {
   const phase = walk * Math.PI * 2;
   const stride = Math.sin(phase);
   const counterStride = Math.sin(phase + Math.PI);
@@ -220,7 +220,7 @@ function drawShopper(ctx, x, y, s, walk, reach = 0, turn = 0) {
   });
 }
 
-function drawCart(ctx, x, y, s, roll, milk = false) {
+export function drawCart(ctx, x, y, s, roll, milk = false) {
   at(ctx, x, y, s, 0, () => {
     line(ctx, "M-55-45L-39 15L48 15L63-39", "#6A5144", 4);
     path(ctx, "M-47-40L59-40L43 7L-34 7Z", "#B7D2C4A8", COLORS.ink, 2);
@@ -281,7 +281,7 @@ function sceneTwo(stage, ctx, t, W, H, P) {
   ctx.restore();
 }
 
-function drawDisplay(ctx, x, y, s, t) {
+export function drawDisplay(ctx, x, y, s, t) {
   at(ctx, x, y, s, 0, () => {
     path(ctx, "M-84 0Q-80-12-69-12L69-12Q83-12 84 0L73 109L-72 109Z", "#B56A55", COLORS.ink, 2.2);
     path(ctx, "M-94-3L0-39L95-3L82 10L0-19L-83 10Z", "#D88D69", COLORS.ink, 2);

@@ -43,7 +43,7 @@ function drawRouteShelves(ctx,W,H,t,featured=false){
   }
 }
 function drawEndcap(ctx,W,H,t){
-  drawAisle(ctx,W,H,true,t*.15);
+  drawAisle(ctx,W,H,t*.15,true,t*.15);
   // The fixture is rooted to the right-hand gondola; its feet meet the floor plane.
   drawShelf(ctx,W*.47,H*.43,W*.62,H*.34,901,true);
   drawDisplay(ctx,W*.72,H*.60,.95,t);
@@ -130,11 +130,11 @@ function shot05(ctx,stage,t,W,H){
 }
 function shot06(ctx,stage,t,W,H){
   drawDairy(ctx,W,H,t);
-  const arrive=e(0,.8,t),reach=e(.8,1.6,t),lift=e(1.6,2.5,t),place=e(2.5,3.2,t);
+  const arrive=e(0,.8,t),reach=e(.8,1.5,t)*(1-e(2.5,3.0,t)),lift=e(1.5,2.5,t),place=e(2.5,3.2,t);
   const x=W*.43,y=H*.75;
-  drawShopper(ctx,x,y,1.05,t*.08,reach*.4,0);
+  drawShopper(ctx,x,y,1.05,t*.08,reach,0);
   drawCart(ctx,x+W*.15,y+H*.045,.82,t*.08,place>.4);
-  const cartonX=m(W*.76,W*.58,lift),cartonY=m(H*.36,H*.72,lift);
+  const handX=x+64,handY=y-40,basketX=x+W*.096,basketY=y-20;\n  const cartonX=lift<1?m(W*.76,handX,lift):m(handX,basketX,place),cartonY=lift<1?m(H*.36,handY,lift):m(handY,basketY,place);
   at(ctx,cartonX,cartonY,.55,-.04*lift,()=>drawMilk(ctx,0,0,1,0));
   if(t>3.5) drawPaperFloorRoute(ctx,W,H,e(3.5,5.1,t));
   text(stage,"NOTICE THE PATH",W*.5,H*.105,38,C.indigo,"center",W*.88);

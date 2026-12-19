@@ -28,4 +28,8 @@ assert.ok(Math.abs(evaluateBehavior({ type: "fade", start: 0, end: 2, from: 0, t
 assert.equal(evaluateBehavior({ type: "pulse", start: 0, end: 2, amplitude: 0.1 }, 0), 1);
 assert.equal(evaluateBehavior({ type: "fade", start: 1, end: 2 }, 0), 0);
 assert.equal(evaluateBehavior({ type: "fade", start: 1, end: 2 }, 3), 1);
+assert.equal(evaluateBehavior({ type: "fade", start: 4.5, end: 7, from: 1, to: 0.72 }, 0), 1);
+assert.ok(Math.abs(evaluateBehavior({ type: "fade", start: 4.5, end: 7, from: 1, to: 0.72 }, 7) - 0.72) < 0.001);
+assert.equal(evaluateBehavior({ type: "fade", start: 1, end: 2, from: 0.25, to: 0.8 }, 0), 0.25);
+assert.equal(evaluateBehavior({ type: "fade", start: 1, end: 2, from: 0.25, to: 0.8 }, 3), 0.8);
 console.log(`[scene-spec] PASS: valid contract, ${invalidCases.length} rejection cases, and deterministic behaviours`);

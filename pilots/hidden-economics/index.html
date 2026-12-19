@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Why Supermarkets Want You to Get Lost</title>
+  <style>
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#F4EBDD}
+  </style>
+</head>
+<body>
+<script type="module">
+import { ExplainerStage } from "../../core/runtime/stage.js";
+import { createSceneSequenceRenderer } from "../../core/runtime/scene-sequence.js";
+
+async function main() {
+  const params = new URLSearchParams(location.search);
+  const defaultTimeline = "../../production/visual-system/timelines/why-supermarkets-want-you-to-get-lost.json";
+  const manifestUrl = new URL(params.get("timeline") || defaultTimeline, location.href);
+  const repoRoot = new URL("../../", location.href);
+  const response = await fetch(manifestUrl);
+  if (!response.ok) throw new Error(`Could not load timeline: HTTP ${response.status}`);
+  const manifest = await response.json();
+  if (manifest.schemaVersion !== 1 || manifest.aspect !== "9:16" || !Array.isArray(manifest.scenes) || !manifest.scenes.length) {
+    throw new Error("Invalid scene timeline manifest");
+  }
+  const specs = await Promise.all(manifest.scenes.map(async (entry) => {
+    if (!entry || typeof entry.spec !== "string" || entry.spec.startsWith("/") || entry.spec.split("/").includes("..") || /^[a-z]+:/i.test(entry.spec)) {
+      throw new Error("Timeline contains an unsafe scene-spec path");
+    }
+    const sceneResponse = await fetch(new URL(entry.spec, repoRoot));
+    if (!sceneResponse.ok) throw new Error(`Could not load scene spec ${entry.spec}: HTTP ${sceneResponse.status}`);
+    return sceneResponse.json();
+  }));
+  const duration = specs.reduce((sum, spec) => sum + Number(spec.duration || 0), 0);
+  const chapters = specs.map((spec, index) => ({
+    title: manifest.scenes[index].title || spec.id,
+    start: specs.slice(0, index).reduce((sum, item) => sum + item.duration, 0),
+    end: specs.slice(0, index + 1).reduce((sum, item) => sum + item.duration, 0),
+  }));
+  const stage = new ExplainerStage({
+    aspect: "9:16",
+    duration,
+    title: manifest.title || manifest.id,
+    id: manifest.id,
+    bg: specs[0].background,
+    chapters,
+    events: manifest.events || [],
+  });
+  stage.meta.narration = manifest.narration || "";
+  stage.meta.lang = manifest.lang || "en";
+  stage.meta.bgm = manifest.bgm || "editorial_pulse";
+  const renderer = createSceneSequenceRenderer(stage, specs, { assetBase: repoRoot.href });
+  await renderer.ready;
+  stage.start((time) => {
+    renderer.draw(time);
+    stage.drawCaptions(time);
+  });
+}
+main().catch((error) => {
+  window.__SCENE_PLAYER_ERROR__ = error?.stack || String(error);
+  document.body.dataset.scenePlayerError = "true";
+  console.error("Economics pilot initialization failed:", error);
+});
+</script>
+</body>
+</html>

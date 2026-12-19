@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">
+<defs>
+ <linearGradient id="frame" x2="1" y2="1"><stop stop-color="#5D5147"/><stop offset=".48" stop-color="#8A7765"/><stop offset="1" stop-color="#403B38"/></linearGradient>
+ <linearGradient id="shelf" x2="0" y2="1"><stop stop-color="#F8F0E4"/><stop offset="1" stop-color="#C8BBA8"/></linearGradient>
+ <linearGradient id="shadow" x2="0" y2="1"><stop stop-color="#292521" stop-opacity=".02"/><stop offset="1" stop-color="#292521" stop-opacity=".34"/></linearGradient>
+ <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<!-- Transparent foreground endcaps: the center aisle remains open. -->
+<g stroke="#292521" stroke-width="10" stroke-linejoin="round">
+ <path d="M0 210 L176 294 L176 1530 L0 1675Z" fill="url(#frame)"/>
+ <path d="M1080 210 L904 294 L904 1530 L1080 1675Z" fill="url(#frame)"/>
+ <path d="M0 340 L176 408 L176 500 L0 442Z" fill="url(#shelf)"/>
+ <path d="M0 650 L176 700 L176 792 L0 752Z" fill="url(#shelf)"/>
+ <path d="M0 970 L176 1004 L176 1098 L0 1070Z" fill="url(#shelf)"/>
+ <path d="M0 1300 L176 1314 L176 1410 L0 1410Z" fill="url(#shelf)"/>
+ <path d="M1080 340 L904 408 L904 500 L1080 442Z" fill="url(#shelf)"/>
+ <path d="M1080 650 L904 700 L904 792 L1080 752Z" fill="url(#shelf)"/>
+ <path d="M1080 970 L904 1004 L904 1098 L1080 1070Z" fill="url(#shelf)"/>
+ <path d="M1080 1300 L904 1314 L904 1410 L1080 1410Z" fill="url(#shelf)"/>
+</g>
+<!-- Simplified, tactile product silhouettes on near shelves. -->
+<g stroke="#292521" stroke-width="6" stroke-linejoin="round">
+ <g><rect x="22" y="268" width="45" height="72" rx="9" fill="#D76343"/><rect x="76" y="292" width="52" height="50" rx="7" fill="#86AEA2"/><path d="M27 268h35v-13H27z" fill="#F3AF45"/></g>
+ <g><rect x="18" y="565" width="56" height="79" rx="12" fill="#F3AF45"/><rect x="88" y="583" width="54" height="60" rx="9" fill="#D76343"/><path d="M31 565h30v-12H31z" fill="#292521"/></g>
+ <g><path d="M28 879h48v86H28z" fill="#86AEA2"/><path d="M84 898h58v68H84z" fill="#D76343"/><path d="M36 879h32v-12H36z" fill="#F3AF45"/></g>
+ <g><rect x="20" y="1190" width="58" height="92" rx="10" fill="#D76343"/><rect x="91" y="1207" width="52" height="75" rx="10" fill="#F3AF45"/></g>
+ <g><rect x="1010" y="268" width="45" height="72" rx="9" fill="#86AEA2"/><rect x="952" y="292" width="52" height="50" rx="7" fill="#F3AF45"/><path d="M1015 268h35v-13h-35z" fill="#D76343"/></g>
+ <g><rect x="1006" y="565" width="56" height="79" rx="12" fill="#D76343"/><rect x="938" y="583" width="54" height="60" rx="9" fill="#86AEA2"/><path d="M1019 565h30v-12h-30z" fill="#292521"/></g>
+ <g><path d="M1004 879h48v86h-48z" fill="#F3AF45"/><path d="M938 898h58v68h-58z" fill="#86AEA2"/><path d="M1012 879h32v-12h-32z" fill="#D76343"/></g>
+ <g><rect x="1002" y="1190" width="58" height="92" rx="10" fill="#86AEA2"/><rect x="937" y="1207" width="52" height="75" rx="10" fill="#D76343"/></g>
+</g>
+<!-- Near-edge vertical framing and soft contact shading. -->
+<path d="M0 1500 L176 1450 L176 1920H0Z M1080 1500 L904 1450 L904 1920H1080Z" fill="url(#shadow)"/>
+<path d="M0 210L176 294V1530L0 1675Z M1080 210L904 294V1530L1080 1675Z" fill="none" stroke="#292521" stroke-width="14" opacity=".75"/>
+</svg>

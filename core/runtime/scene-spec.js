@@ -5,9 +5,9 @@ const EASINGS = {
   easeInOutCubic: Easing.easeInOutCubic,
   easeOutCubic: Easing.easeOutCubic,
 };
-const BEHAVIORS = new Set(["float", "drift", "pulse", "rotate", "fade", "moveX", "moveY", "draw"]);
+const BEHAVIORS = new Set(["float", "drift", "pulse", "rotate", "fade", "moveX", "moveY", "draw", "path"]);
 const GRAPHIC_TYPES = new Set(["text", "rect", "circle", "line", "polygon"]);
-const ASSET_PATH = /^(?!\/)(?![a-z]+:)[a-zA-Z0-9._/-]+\.(?:png|jpe?g)$/i;
+const ASSET_PATH = /^(?!\/)(?![a-z]+:)[a-zA-Z0-9._/-]+\.(?:png|jpe?g|webp)$/i;
 const HEX_COLOR = /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i;
 const clamp01 = (v) => clamp(v, 0, 1);
 const progress = (t, start, end) => clamp01((t - start) / Math.max(0.001, end - start));
@@ -19,7 +19,7 @@ function validateBehaviorList(behavior, duration, id, errors) {
     if (!(Number.isFinite(b.start) && Number.isFinite(b.end) && b.start >= 0 && b.end > b.start && b.end <= duration)) errors.push(`${id}: invalid behavior time window`);
     if (b.frequency !== undefined && !(Number.isFinite(b.frequency) && b.frequency > 0)) errors.push(`${id}: behavior frequency must be positive`);
     for (const key of ["amplitude", "from", "to"]) if (b[key] !== undefined && !Number.isFinite(b[key])) errors.push(`${id}: behavior ${key} must be finite`);
-    if (["moveX", "moveY"].includes(b.type) && (![b.from, b.to].every(Number.isFinite) || b.easing !== undefined && !Object.hasOwn(EASINGS, b.easing))) errors.push(`${id}: ${b.type} requires finite from/to and a supported easing`);
+    if (["moveX", "moveY"].includes(b.type) && (![b.from, b.to].every(Number.isFinite) || b.easing !== undefined && !Object.hasOwn(EASINGS, b.easing))) errors.push(`${id}: ${b.type} requires finite from/to and a supported easing`);\n    if (b.type === "path" && (!Array.isArray(b.points) || b.points.length < 2 || b.points.length > 32 || b.points.some((point) => !Array.isArray(point) || point.length !== 2 || !point.every(Number.isFinite)) || b.easing !== undefined && !Object.hasOwn(EASINGS, b.easing))) errors.push(`${id}: path requires 2–32 finite [x,y] points and a supported easing`);
     if (b.type === "draw" && b.type === "draw" && b.from !== undefined && (b.from < 0 || b.from > 1)) errors.push(`${id}: draw from must be between 0 and 1`);
     if (b.type === "fade" || b.type === "draw") {
       for (const key of ["from", "to"]) if (b[key] !== undefined && (b[key] < 0 || b[key] > 1)) errors.push(`${id}: fade ${key} must be between 0 and 1`);
@@ -120,14 +120,14 @@ export function evaluateBehavior(behavior, t) {
   if (t < behavior.start) {
     if (behavior.type === "fade") return behavior.from ?? 0;
     if (behavior.type === "pulse") return 1;
-    if (behavior.type === "moveX" || behavior.type === "moveY") return behavior.from;
+    if (behavior.type === "moveX" || behavior.type === "moveY") return behavior.from;\n    if (behavior.type === "path") return 0;
     if (behavior.type === "draw") return behavior.from ?? 0;
     return 0;
   }
   if (t > behavior.end) {
     if (behavior.type === "fade" || behavior.type === "draw") return behavior.to ?? 1;
     if (behavior.type === "pulse") return 1;
-    if (behavior.type === "moveX" || behavior.type === "moveY") return behavior.to;
+    if (behavior.type === "moveX" || behavior.type === "moveY") return behavior.to;\n    if (behavior.type === "path") return 1;
     return 0;
   }
   const phase = p * Math.PI * 2 * (behavior.frequency || 1);
@@ -139,12 +139,12 @@ export function evaluateBehavior(behavior, t) {
     case "fade": return lerp(behavior.from ?? 0, behavior.to ?? 1, EASINGS.easeInOutCubic(p));
     case "moveX":
     case "moveY": return lerp(behavior.from, behavior.to, EASINGS[behavior.easing || "easeInOutCubic"](p));
-    case "draw": return lerp(behavior.from ?? 0, behavior.to ?? 1, EASINGS[behavior.easing || "easeInOutCubic"](p));
+    case "draw": return lerp(behavior.from ?? 0, behavior.to ?? 1, EASINGS[behavior.easing || "easeInOutCubic"](p));\n    case "path": return EASINGS[behavior.easing || "easeInOutCubic"](p);
     default: throw new Error(`Unsupported animation behavior: ${behavior.type}`);
   }
 }
 
-function drawLayer(ctx, image, layer) {
+function pointOnPath(points, progress) {\n  const lengths = [];\n  let total = 0;\n  for (let i = 1; i < points.length; i++) {\n    const length = Math.hypot(points[i][0] - points[i - 1][0], points[i][1] - points[i - 1][1]);\n    lengths.push(length);\n    total += length;\n  }\n  let remaining = clamp01(progress) * total;\n  for (let i = 0; i < lengths.length; i++) {\n    const length = lengths[i];\n    if (remaining <= length || i === lengths.length - 1) {\n      const amount = length > 0 ? clamp01(remaining / length) : 0;\n      const a = points[i], b = points[i + 1];\n      return { x: lerp(a[0], b[0], amount), y: lerp(a[1], b[1], amount), angle: Math.atan2(b[1] - a[1], b[0] - a[0]) };\n    }\n    remaining -= length;\n  }\n  return { x: points.at(-1)[0], y: points.at(-1)[1], angle: 0 };\n}\n\nfunction drawLayer(ctx, image, layer) {
   const width = layer.width, height = layer.height;
   const fit = layer.fit || "stretch";
   if (fit === "stretch") {
@@ -275,7 +275,7 @@ export function createSceneRenderer(stage, spec, { assetBase = "./", onReady = (
           else if (behavior.type === "fade") opacity *= v;
           else if (behavior.type === "moveX") x += v - item.x;
           else if (behavior.type === "moveY") y += v - item.y;
-          else if (behavior.type === "draw") reveal *= v;
+          else if (behavior.type === "draw") reveal *= v;\n          else if (behavior.type === "path") {\n            const point = pointOnPath(behavior.points, v);\n            x = item.x + point.x;\n            y = item.y + point.y;\n            if (behavior.orient === true) rotation += point.angle;\n          }
         }
         const parallax = 0.35 + item.depth * 0.9;
         ctx.save();

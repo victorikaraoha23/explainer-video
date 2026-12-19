@@ -1,0 +1,29 @@
+name: Generate visual benchmark assets
+on:
+  workflow_dispatch:
+    inputs:
+      max_images:
+        description: "Maximum number of storyboard images to generate (1–5)"
+        required: true
+        default: "5"
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate Pollinations storyboard images
+        env:
+          POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
+          POLLINATIONS_IMAGE_MODEL: recraft/recraft-v4.1-pro-vector
+          MAX_IMAGES: ${{ inputs.max_images }}
+        run: node production/visual-system/generate-assets.mjs
+      - name: Upload generated images for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-woke-up-storyboard-images
+          path: assets/visual/ai-woke-up/*.png
+          if-no-files-found: error

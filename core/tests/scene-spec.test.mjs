@@ -11,7 +11,7 @@ const economicsSpecs = ["supermarket-essentials", "supermarket-route", "supermar
 for (const scene of economicsSpecs) {
   assert.deepEqual(validateSceneSpec(scene), [], `economics scene ${scene.id} must satisfy the runtime contract`);
   assert.equal(scene.styleId, "vikara-economics-editorial");
-  assert.ok(scene.layers.length === 1 && scene.graphics.length > 0);
+  assert.ok(scene.layers.length >= 1 && scene.graphics.length > 0);
 }
 
 const graphicBase = { schemaVersion: 1, id: "graphic-test", styleId: "vikara-economics-editorial", aspect: "9:16", duration: 8,
@@ -61,8 +61,11 @@ assert.equal(evaluateBehavior(pathMotion, 0), 0, "path motion must remain at its
 assert.equal(evaluateBehavior(pathMotion, 3), 0.5, "path motion must expose deterministic normalized progress");
 assert.equal(evaluateBehavior(pathMotion, 6), 1, "path motion must finish at its final waypoint");
 assert.ok(validateSceneSpec({ ...spec, layers: [{ ...spec.layers[0], asset: "assets/foreground-object.webp", behavior: [pathMotion] }] }).length === 0, "WebP layers and path motion must validate");
+assert.ok(validateSceneSpec({ ...spec, layers: [{ ...spec.layers[0], asset: "assets/foreground-plane.svg" }] }).length === 0, "transparent SVG planes must validate");
 assert.ok(validateSceneSpec({ ...spec, layers: [{ ...spec.layers[0], behavior: [{ ...pathMotion, points: [[0, 0]] }] }] }).some((e) => e.includes("path requires")), "invalid paths must be rejected");
 
+assert.ok(validateSceneSpec({ ...graphicSpec, graphics: [{ ...graphicSpec.graphics[0], parallax: 1.5 }] }).length === 0, "graphic parallax must validate");
+assert.ok(validateSceneSpec({ ...graphicSpec, graphics: [{ ...graphicSpec.graphics[0], parallax: 2.1 }] }).some((e) => e.includes("parallax")));
 assert.ok(validateSceneSpec({ ...graphicSpec, graphics: [{ ...graphicSpec.graphics[0], behavior: [{ type: "moveX", start: 0, end: 4, from: 0, to: 20 }] }] }).length === 0);
 assert.ok(validateSceneSpec({ ...graphicSpec, graphics: [{ ...graphicSpec.graphics[0], behavior: [{ type: "moveX", start: 0, end: 4, from: 0 }] }] }).some((e) => e.includes("finite from/to")));
 assert.ok(Math.abs(evaluateBehavior({ type: "fade", start: 0, end: 2, from: 0, to: 1 }, 1) - 0.5) < 0.001);

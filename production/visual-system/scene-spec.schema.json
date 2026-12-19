@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://vikara.dev/schemas/scene-spec-v1.json",
-  "title": "Editorial Cutout Scene Specification",
+  "title": "Vikara Editorial Scene Specification",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -11,7 +11,6 @@
     "aspect",
     "duration",
     "background",
-    "layers",
     "camera"
   ],
   "properties": {
@@ -23,7 +22,10 @@
       "pattern": "^[a-z0-9][a-z0-9._-]+$"
     },
     "styleId": {
-      "const": "teded-editorial-cutout"
+      "enum": [
+        "teded-editorial-cutout",
+        "vikara-economics-editorial"
+      ]
     },
     "aspect": {
       "const": "9:16"
@@ -64,6 +66,29 @@
       "minItems": 1,
       "items": {
         "$ref": "#/$defs/layer"
+      }
+    },
+    "graphics": {
+      "type": "array",
+      "maxItems": 120,
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/textGraphic"
+          },
+          {
+            "$ref": "#/$defs/rectGraphic"
+          },
+          {
+            "$ref": "#/$defs/circleGraphic"
+          },
+          {
+            "$ref": "#/$defs/lineGraphic"
+          },
+          {
+            "$ref": "#/$defs/polygonGraphic"
+          }
+        ]
       }
     }
   },
@@ -193,6 +218,451 @@
           "type": "number"
         }
       }
+    },
+    "graphicBase": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "x",
+        "y",
+        "depth"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "type": "string"
+        },
+        "x": {
+          "type": "number"
+        },
+        "y": {
+          "type": "number"
+        },
+        "depth": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "opacity": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "behavior": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/behavior"
+          }
+        }
+      }
+    },
+    "textGraphic": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/graphicBase"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "type",
+            "x",
+            "y",
+            "depth",
+            "text",
+            "size",
+            "color"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "const": "text"
+            },
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "depth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "behavior": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/behavior"
+              }
+            },
+            "text": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "size": {
+              "type": "number",
+              "minimum": 16,
+              "maximum": 180
+            },
+            "color": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$"
+            },
+            "weight": {
+              "type": "integer",
+              "minimum": 400,
+              "maximum": 900
+            },
+            "align": {
+              "enum": [
+                "left",
+                "center",
+                "right"
+              ]
+            },
+            "maxWidth": {
+              "type": "number",
+              "minimum": 40,
+              "maximum": 1000
+            }
+          }
+        }
+      ]
+    },
+    "rectGraphic": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/graphicBase"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "type",
+            "x",
+            "y",
+            "depth",
+            "width",
+            "height",
+            "fill"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "const": "rect"
+            },
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "depth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "behavior": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/behavior"
+              }
+            },
+            "width": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 2000
+            },
+            "height": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 3000
+            },
+            "fill": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$"
+            },
+            "stroke": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$"
+            },
+            "lineWidth": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 32
+            },
+            "radius": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          }
+        }
+      ]
+    },
+    "circleGraphic": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/graphicBase"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "type",
+            "x",
+            "y",
+            "depth",
+            "radius",
+            "fill"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "const": "circle"
+            },
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "depth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "behavior": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/behavior"
+              }
+            },
+            "radius": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 1000
+            },
+            "fill": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$"
+            },
+            "stroke": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$"
+            },
+            "lineWidth": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 32
+            }
+          }
+        }
+      ]
+    },
+    "lineGraphic": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/graphicBase"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "type",
+            "x",
+            "y",
+            "depth",
+            "points",
+            "stroke"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "const": "line"
+            },
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "depth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "behavior": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/behavior"
+              }
+            },
+            "points": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 32,
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "stroke": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$"
+            },
+            "lineWidth": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 32
+            }
+          }
+        }
+      ]
+    },
+    "polygonGraphic": {
+      "allOf": [
+        {
+          "$ref": "#/$defs/graphicBase"
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "id",
+            "type",
+            "x",
+            "y",
+            "depth",
+            "points",
+            "fill"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 1
+            },
+            "type": {
+              "const": "polygon"
+            },
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "depth": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "behavior": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/behavior"
+              }
+            },
+            "points": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 32,
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "fill": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$"
+            },
+            "stroke": {
+              "type": "string",
+              "pattern": "^#[0-9a-fA-F]{3}([0-9a-fA-F]{3})?$"
+            },
+            "lineWidth": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 32
+            }
+          }
+        }
+      ]
     }
-  }
+  },
+  "anyOf": [
+    {
+      "required": [
+        "layers"
+      ]
+    },
+    {
+      "required": [
+        "graphics"
+      ]
+    }
+  ]
 }

@@ -29,6 +29,11 @@ function line(x1,y1,x2,y2,color=C.ink,w=3){c.beginPath();c.moveTo(x1,y1);c.lineT
 function ellipse(x,y,rx,ry,fill,stroke=null,w=2){c.beginPath();c.ellipse(x,y,rx,ry,0,0,TAU);c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.stroke();}}
 function path(points,fill,stroke=C.ink,w=3){c.beginPath();c.moveTo(points[0][0],points[0][1]);for(let i=1;i<points.length;i++)c.lineTo(points[i][0],points[i][1]);c.closePath();c.fillStyle=fill;c.fill();if(stroke){c.strokeStyle=stroke;c.lineWidth=w;c.lineJoin='round';c.stroke();}}
 function text(st,str,x,y,size=28,color=C.ink,align='center',weight=700){st.drawText(str,x,y,{size,weight,color,align,baseline:'middle',maxWidth:W-72,role:'title'});}
+function callout(st,label,x,y,targetX,targetY){
+  line(targetX,targetY,x,y+20,'#F4EBD5',2.5);
+  ellipse(targetX,targetY,5,5,C.gold,'#F4EBD5',1.5);
+  st.drawChip(label,x,y,{size:17,padX:13,padY:8,bg:'rgba(32,60,55,.94)',border:'rgba(230,183,93,.85)',color:'#FFF5DE',align:'center',dotColor:C.gold});
+}
 function bg(top='#E7DCC1',bottom='#D2D2AF'){const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,top);g.addColorStop(1,bottom);c.fillStyle=g;c.fillRect(0,0,W,H);}
 function sun(x,y,r=65){ellipse(x,y,r,r,C.gold);for(let i=0;i<12;i++){const a=i*TAU/12;line(x+Math.cos(a)*(r+15),y+Math.sin(a)*(r+15),x+Math.cos(a)*(r+35),y+Math.sin(a)*(r+35),C.gold,5);}}
 function cloud(x,y,s=1,alpha=1){c.save();c.globalAlpha=alpha;c.fillStyle=C.cream;c.beginPath();c.arc(x-48*s,y,42*s,0,TAU);c.arc(x,y-24*s,55*s,0,TAU);c.arc(x+52*s,y,39*s,0,TAU);c.lineTo(x+82*s,y+25*s);c.lineTo(x-88*s,y+25*s);c.closePath();c.fill();c.restore();}
@@ -70,11 +75,11 @@ function drawScene(t,st){
     for(let i=0;i<7;i++){c.beginPath();c.moveTo(275+i*20,760);c.bezierCurveTo(260+i*19,600,290+i*17,490,275+i*20,365);c.strokeStyle=i%2?'#6FAFC0':'#A7D4D0';c.lineWidth=7;c.stroke();}
     for(let i=0;i<14;i++){const p=(u*.9+i/14)%1;particle(275+(i%7)*20+Math.sin(i)*4,lerp(750,365,p),7,.9);}
     tree(340,335,.42);
-    text(st,'UPWARD. THROUGH THE TRUNK.',W/2,120,31,C.deep);
+    text(st,'UPWARD. THROUGH THE TRUNK.',W/2,120,31,C.deep);\n    callout(st,'XYLEM · WATER-CARRYING TISSUE',W/2,690,405,535);
   }
   if(scene===3){
     bg('#BBD6C8','#E5E0C9');leafMacro(t);
-    text(st,'THOUSANDS OF TINY DOORS',W/2,130,30,C.deep);
+    text(st,'THOUSANDS OF TINY DOORS',W/2,130,30,C.deep);\n    callout(st,'STOMATA · MICROSCOPIC OPENINGS',W/2,850,350,650);
     // Two guard cells frame the pore; vapour escapes in rising ribbons.
     for(let i=0;i<6;i++){const x=190+i*58,y=650+Math.sin(i*2)*20;ellipse(x-12,y,17,34,'#A9C58B',C.ink,2);ellipse(x+12,y,17,34,'#A9C58B',C.ink,2);rr(x-4,y-19,8,38,4,'#395B4A',null);for(let j=0;j<4;j++){const p=(u*.9+j/4+i*.07)%1;particle(x+Math.sin(p*5+i)*9,y-70-p*150,5,.8);}}
   }

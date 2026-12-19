@@ -3,10 +3,29 @@ import fs from "node:fs";
 import { validateSceneSpec, evaluateBehavior } from "../runtime/scene-spec.js";
 
 const spec = JSON.parse(fs.readFileSync(new URL("../../production/visual-system/examples/lighthouse-establishing-shot.json", import.meta.url), "utf8"));
-assert.deepEqual(validateSceneSpec(spec), []);
-assert.ok(validateSceneSpec({ ...spec, aspect: "16:9" }).some((x) => x.includes("aspect")));
-assert.ok(validateSceneSpec({ ...spec, layers: [{ ...spec.layers[0], asset: "../secret.png" }] }).some((x) => x.includes("unsafe")));
+assert.deepEqual(validateSceneSpec(spec), [], "the committed example must satisfy the runtime contract");
+
+const invalidCases = [
+  [{ ...spec, aspect: "16:9" }, "aspect"],
+  [{ ...spec, id: "../escape" }, "identifier"],
+  [{ ...spec, background: "url(https://evil.example)" }, "background"],
+  [{ ...spec, camera: { ...spec.camera, easing: "run-arbitrary-code" } }, "easing"],
+  [{ ...spec, layers: [{ ...spec.layers[0], asset: "../secret.png" }] }, "unsafe"],
+  [{ ...spec, layers: [{ ...spec.layers[0], asset: "https://evil.example/a.png" }] }, "unsafe"],
+  [{ ...spec, layers: [{ ...spec.layers[0], asset: "assets\\\\secret.png" }] }, "unsafe"],
+  [{ ...spec, layers: [{ ...spec.layers[0], opacity: 2 }] }, "opacity"],
+  [{ ...spec, layers: [{ ...spec.layers[0], fit: "magic" }] }, "fit"],
+  [{ ...spec, layers: [{ ...spec.layers[0], behavior: [{ type: "float", start: 0, end: 9, frequency: 0 }] }] }, "frequency"],
+  [{ ...spec, layers: [{ ...spec.layers[0], behavior: [{ type: "fade", start: 0, end: 4, to: 3 }] }] }, "fade"],
+  [{ ...spec, effects: [{ type: "grain", start: 0, end: 8 }] }, "effects"],
+];
+for (const [candidate, expected] of invalidCases) {
+  assert.ok(validateSceneSpec(candidate).some((message) => message.includes(expected)), `expected validation error containing "${expected}"`);
+}
+
 assert.equal(evaluateBehavior({ type: "drift", start: 0, end: 4, amplitude: 20 }, 0), -20);
 assert.ok(Math.abs(evaluateBehavior({ type: "fade", start: 0, end: 2, from: 0, to: 1 }, 1) - 0.5) < 0.001);
 assert.equal(evaluateBehavior({ type: "pulse", start: 0, end: 2, amplitude: 0.1 }, 0), 1);
-console.log("[scene-spec] PASS: schema invariants and deterministic behaviours");
+assert.equal(evaluateBehavior({ type: "fade", start: 1, end: 2 }, 0), 0);
+assert.equal(evaluateBehavior({ type: "fade", start: 1, end: 2 }, 3), 1);
+console.log(`[scene-spec] PASS: valid contract, ${invalidCases.length} rejection cases, and deterministic behaviours`);

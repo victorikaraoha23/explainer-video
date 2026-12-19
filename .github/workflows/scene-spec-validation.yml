@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - lighthouse-motion-benchmark
+      - scene-runtime-hardening
     paths:
       - "core/runtime/scene-spec.js"
       - "core/tests/scene-spec.test.mjs"

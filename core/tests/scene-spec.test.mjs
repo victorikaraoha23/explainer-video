@@ -14,6 +14,16 @@ for (const scene of economicsSpecs) {
   assert.ok(scene.layers.length >= 1 && scene.graphics.length > 0);
 }
 
+const routeScene = economicsSpecs.find((scene) => scene.id === "supermarket-route");
+const foregroundPlane = routeScene.layers.find((layer) => layer.id === "foreground-shelf-endcaps");
+assert.ok(foregroundPlane, "supermarket route must include a separate foreground plane");
+assert.ok(foregroundPlane.depth > routeScene.layers[0].depth, "foreground must composite in front of the environment");
+assert.ok(foregroundPlane.parallax > 1, "foreground plane must move at a distinct parallax rate");
+const foregroundSvg = fs.readFileSync(new URL("../../assets/visual/hidden-economics/supermarket-route-foreground.svg", import.meta.url), "utf8");
+assert.match(foregroundSvg, /<svg[^>]+viewBox="0 0 1080 1920"/, "foreground SVG must match the scene canvas");
+assert.match(foregroundSvg, /<linearGradient/, "foreground SVG must contain editable vector shading");
+assert.doesNotMatch(foregroundSvg, /<image\\b|https?:\\/\\//, "foreground SVG must not depend on external images or network resources");
+
 const graphicBase = { schemaVersion: 1, id: "graphic-test", styleId: "vikara-economics-editorial", aspect: "9:16", duration: 8,
   background: "#F4EBDD", camera: { from: { x: 0, y: 0, zoom: 1 }, to: { x: 0, y: 0, zoom: 1 } } };
 const graphicSpec = { ...graphicBase, graphics: [

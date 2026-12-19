@@ -193,7 +193,11 @@
             "drift",
             "pulse",
             "rotate",
-            "fade"
+            "fade",
+            "moveX",
+            "moveY",
+            "draw",
+            "path"
           ]
         },
         "start": {

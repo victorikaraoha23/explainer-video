@@ -50,10 +50,21 @@ export async function renderExplainer({
     const page = await context.newPage();
     const extraQ = resolved.extraQuery ? `&${resolved.extraQuery}` : "";
     const fullUrl = `${srv.baseUrl}${resolved.urlPath}?aspect=${encodeURIComponent(normAspect)}&capture=1${extraQ}`;
+    const pageErrors = [];
+    page.on("pageerror", (error) => pageErrors.push(error.message));
     await page.goto(fullUrl, { waitUntil: "networkidle", timeout: 30000 });
-    await page.waitForFunction(() => window.READY === true && typeof window.seekTo === "function", null, {
-      timeout: 15000,
-    });
+    try {
+      await page.waitForFunction(
+        () => (window.READY === true && typeof window.seekTo === "function") || Boolean(window.__SCENE_PLAYER_ERROR__),
+        null,
+        { timeout: 15000 }
+      );
+    } catch (error) {
+      const detail = await page.evaluate(() => window.__SCENE_PLAYER_ERROR__ || null).catch(() => null);
+      throw new Error(`Renderer page did not become ready. ${detail || pageErrors.join("\\n") || error.message}`);
+    }
+    const scenePlayerError = await page.evaluate(() => window.__SCENE_PLAYER_ERROR__ || null);
+    if (scenePlayerError) throw new Error(`Scene player failed: ${scenePlayerError}`);
     if (Array.isArray(captions) && captions.length) {
       await page.evaluate((cues) => {
         if (window.STAGE && window.STAGE.meta) window.STAGE.meta.captions = cues;

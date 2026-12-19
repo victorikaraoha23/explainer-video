@@ -58,7 +58,7 @@ jobs:
       - name: Install Node and Python dependencies
         run: |
           npm ci
-          python -m pip install --disable-pip-version-check numpy scipy pillow
+          python -m pip install --disable-pip-version-check numpy scipy pillow edge-tts
 
       - name: Install Chromium
         run: |

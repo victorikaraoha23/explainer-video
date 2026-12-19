@@ -186,12 +186,10 @@
     },
     {
       "id": "shopper-shadow",
-      "type": "ellipse",
+      "type": "circle",
       "x": 540,
       "y": 1055,
       "depth": 0.965,
-      "width": 92,
-      "height": 22,
       "fill": "#292521",
       "opacity": 0.22,
       "behavior": [
@@ -235,7 +233,8 @@
             ]
           ]
         }
-      ]
+      ],
+      "radius": 38
     },
     {
       "id": "shopper-body",

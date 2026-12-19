@@ -84,13 +84,14 @@ jobs:
           if(duration<89 || duration>91) throw new Error('Expected approximately 90 seconds, got '+duration);
           console.log({width:video.width,height:video.height,fps:video.r_frame_rate,duration,audio:audio.codec_name});
           NODE
+          ls -lah artifacts/
           test -s artifacts/what-if-every-ai-woke-up.mp4
           test -s artifacts/what-if-every-ai-woke-up.srt
           test -s artifacts/ai-woke-up-poster.webp
       - name: Upload pilot outputs
         uses: actions/upload-artifact@v4
         with:
-          name: ai-fiction-elevenlabs-90s-pilot
+          name: ai-fiction-gemini-90s-pilot
           path: artifacts/
           if-no-files-found: error
           retention-days: 7

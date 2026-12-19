@@ -307,7 +307,7 @@ function sceneThree(stage, ctx, t, W, H, P) {
     if (t > 5.2) text(stage, "NOT A GUARANTEE.", W*.5, H*.87, 30, COLORS.indigo, "center", W*.9);
   } else {
     text(stage, "MORE CHANCES TO NOTICE", W*.5, H*.12, 38, COLORS.indigo, "center", W*.9);
-    if (t > 5.2) text(stage, "A LAYOUT CAN INFLUENCE — NOT CONTROL — A CHOICE.", W*.5, H*.9, 23, COLORS.indigo, "center", W*.9);
+    if (t > 5.2) text(stage, "A LAYOUT CAN INFLUENCE — NOT CONTROL — A CHOICE.", W*.5, H*.86, 23, COLORS.indigo, "center", W*.9);
   }
   // A hand-sized impulse item lifts briefly, then settles beside the milk.
   const lift = ease(2.2, 3.8, t) * (1 - ease(4.6, 5.8, t));
@@ -358,6 +358,8 @@ export function createSupermarketPaperCutout(stage) {
   stage.meta.lang = "en";
   stage.meta.bgm = "minimal_pad";
   stage.meta.events = events;
+  window.DUR = DURATION;
+  window.EV = events;
   stage.meta.chapters = [
     { title: "The destination", start: 0, end: 8 },
     { title: "The route", start: 8, end: 19 },

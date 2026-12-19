@@ -154,55 +154,69 @@ def fallback_offline_tts(text: str, out_wav: str, lang: str) -> tuple:
     return dur, cues
 
 
-def elevenlabs_word_timings(alignment: dict) -> list:
-    chars = alignment.get("characters", [])
-    starts = alignment.get("character_start_times_seconds", [])
-    ends = alignment.get("character_end_times_seconds", [])
-    words, current = [], []
-    for ch, start, end in zip(chars, starts, ends):
-        if ch.isspace():
-            if current:
-                words.append({"text": "".join(x["ch"] for x in current),
-                              "start": current[0]["start"], "end": current[-1]["end"]})
-                current = []
-        else:
-            current.append({"ch": ch, "start": float(start), "end": float(end)})
-    if current:
-        words.append({"text": "".join(x["ch"] for x in current),
-                      "start": current[0]["start"], "end": current[-1]["end"]})
+def estimate_word_timings(text: str, duration: float) -> list:
+    """Estimate readable word cue timings from final audio duration.
+    Gemini TTS does not return forced word alignment in generateContent responses.
+    Weight by token length and reserve small pauses at punctuation.
+    """
+    import re
+    tokens = re.findall(r"\\S+", text.strip())
+    if not tokens:
+        return []
+    weights = [max(1, len(re.sub(r"[^\\w']", "", token))) for token in tokens]
+    pauses = [0.10 if token.endswith((".", "!", "?", ";", ":")) else 0.035 if token.endswith(",") else 0.0 for token in tokens]
+    total = sum(weights) + sum(pauses) * 12
+    cursor = 0.0
+    words = []
+    for token, weight, pause in zip(tokens, weights, pauses):
+        span = max(0.06, duration * (weight / total))
+        words.append({"text": token, "start": round(cursor, 3), "end": round(min(duration, cursor + span), 3)})
+        cursor += span + duration * (pause / total)
+    if words:
+        words[-1]["end"] = round(duration, 3)
     return words
 
 
-def synthesize_elevenlabs(text: str, out_mp3: str, voice_id: str, model_id: str) -> tuple:
-    api_key = os.environ.get("ELEVENLABS_API_KEY")
-    if not api_key:
-        raise RuntimeError("TTS_PROVIDER=elevenlabs requires ELEVENLABS_API_KEY")
-    payload = json.dumps({
-        "text": text,
-        "model_id": model_id,
-        "voice_settings": {"stability": 0.38, "similarity_boost": 0.78},
-        "apply_text_normalization": "auto",
-    }).encode("utf-8")
-    url = f"https://api.elevenlabs.io/v1/text-to-speech/{voice_id}/with-timestamps?output_format=mp3_44100_128"
-    req = urllib.request.Request(url, data=payload, headers={
-        "xi-api-key": api_key, "Content-Type": "application/json", "Accept": "application/json"
+def synthesize_gemini_tts(text: str, out_wav: str, api_key: str, model_id: str, voice_name: str, style: str) -> list:
+    """Generate expressive narration with Gemini TTS. Returns approximate word timings."""
+    payload = {
+        "contents": [{
+            "role": "user",
+            "parts": [{
+                "text": text,
+                "speechMetadata": {"style": style}
+            }]
+        }],
+        "generationConfig": {
+            "responseModalities": ["AUDIO"],
+            "speechConfig": {
+                "voiceConfig": {
+                    "prebuiltVoiceConfig": {"voiceName": voice_name}
+                }
+            }
+        }
+    }
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_id}:generateContent"
+    req = urllib.request.Request(url, data=json.dumps(payload).encode("utf-8"), headers={
+        "x-goog-api-key": api_key,
+        "Content-Type": "application/json",
     }, method="POST")
     try:
-        with urllib.request.urlopen(req, timeout=180) as response:
+        with urllib.request.urlopen(req, timeout=240) as response:
             result = json.loads(response.read().decode("utf-8"))
     except urllib.error.HTTPError as exc:
-        detail = exc.read().decode("utf-8", errors="replace")[:1200]
-        raise RuntimeError(f"ElevenLabs API error {exc.code}: {detail}") from exc
-    audio = result.get("audio_base64")
-    alignment = result.get("normalized_alignment") or result.get("alignment") or {}
-    if not audio:
-        raise RuntimeError("ElevenLabs returned no audio")
-    with open(out_mp3, "wb") as f:
-        f.write(base64.b64decode(audio))
-    words = elevenlabs_word_timings(alignment)
-    if not words:
-        raise RuntimeError("ElevenLabs returned no usable word timings")
-    return words
+        detail = exc.read().decode("utf-8", errors="replace")[:1600]
+        raise RuntimeError(f"Gemini TTS API error {exc.code}: {detail}") from exc
+    parts = result.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+    audio_part = next((p.get("inlineData") or p.get("inline_data") for p in parts if p.get("inlineData") or p.get("inline_data")), None)
+    if not audio_part or not audio_part.get("data"):
+        raise RuntimeError("Gemini TTS returned no audio data")
+    audio_bytes = base64.b64decode(audio_part["data"])
+    with open(out_wav, "wb") as f:
+        f.write(audio_bytes)
+    duration = probe_duration(out_wav)
+    return estimate_word_timings(text, duration)
+
 
 
 def generate_voiceover(text: str, out_wav: str, out_json: str = None, out_srt: str = None, lang: str = "en", voice: str = None, rate: str = "+0%", force_offline: bool = False) -> dict:
@@ -214,21 +228,32 @@ def generate_voiceover(text: str, out_wav: str, out_json: str = None, out_srt: s
     cues = []
     words = []
 
-    if provider == "elevenlabs":
-        with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as tf:
-            tmp_mp3 = tf.name
+    if provider == "gemini":
+        api_key = os.environ.get("GEMINI_API_KEY")
+        if not api_key:
+            raise RuntimeError("TTS_PROVIDER=gemini requires GEMINI_API_KEY")
+        model_id = os.environ.get("GEMINI_TTS_MODEL", "gemini-3.8-flash-tts")
+        voice_name = os.environ.get("GEMINI_TTS_VOICE", "Kore")
+        style = os.environ.get(
+            "GEMINI_TTS_STYLE",
+            "Cinematic human storyteller. Natural conversational voice, emotionally expressive but restrained. "
+            "Build quiet curiosity at the opening, add tension and urgency as the mystery unfolds, use intimate "
+            "near-whisper delivery for suspenseful lines, then finish with a thoughtful, resonant, slightly awed tone. "
+            "Vary pace naturally, use believable breaths and pauses, avoid a flat announcer or robotic delivery."
+        )
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tf:
+            tmp_wav = tf.name
         try:
-            voice_id = os.environ.get("ELEVENLABS_VOICE_ID", "JBFqnCBsd6RMkjVDRZzb")
-            model_id = os.environ.get("ELEVENLABS_MODEL_ID", "eleven_v4")
-            words = synthesize_elevenlabs(text, tmp_mp3, voice_id, model_id)
+            words = synthesize_gemini_tts(text, tmp_wav, api_key, model_id, voice_name, style)
             subprocess.run([
-                "ffmpeg", "-y", "-i", tmp_mp3, "-ar", "48000", "-ac", "2", out_wav
+                "ffmpeg", "-y", "-i", tmp_wav, "-ar", "48000", "-ac", "2", out_wav
             ], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             dur = probe_duration(out_wav)
+            words = estimate_word_timings(text, dur)
             cues = group_words_to_cues(words)
         finally:
-            if os.path.exists(tmp_mp3):
-                os.unlink(tmp_mp3)
+            if os.path.exists(tmp_wav):
+                os.unlink(tmp_wav)
     elif not force_offline:
         with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as tf:
             tmp_mp3 = tf.name
@@ -254,7 +279,7 @@ def generate_voiceover(text: str, out_wav: str, out_json: str = None, out_srt: s
 
     payload = {
         "engine": engine_used,
-        "voice": chosen_voice,
+        "voice": os.environ.get("GEMINI_TTS_VOICE", chosen_voice) if provider == "gemini" else chosen_voice,
         "duration": round(dur, 3),
         "cues": cues,
         "words": words,

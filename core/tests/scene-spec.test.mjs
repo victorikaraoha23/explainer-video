@@ -5,6 +5,30 @@ import { validateSceneSpec, evaluateBehavior } from "../runtime/scene-spec.js";
 const spec = JSON.parse(fs.readFileSync(new URL("../../production/visual-system/examples/lighthouse-establishing-shot.json", import.meta.url), "utf8"));
 assert.deepEqual(validateSceneSpec(spec), [], "the committed example must satisfy the runtime contract");
 
+const economicsSpecs = ["supermarket-essentials", "supermarket-route", "supermarket-basket"].map((id) =>
+  JSON.parse(fs.readFileSync(new URL(`../../production/visual-system/examples/${id}.json`, import.meta.url), "utf8"))
+);
+for (const scene of economicsSpecs) {
+  assert.deepEqual(validateSceneSpec(scene), [], `economics scene ${scene.id} must satisfy the runtime contract`);
+  assert.equal(scene.styleId, "vikara-economics-editorial");
+  assert.ok(scene.layers.length === 1 && scene.graphics.length > 0);
+}
+
+const graphicBase = { schemaVersion: 1, id: "graphic-test", styleId: "vikara-economics-editorial", aspect: "9:16", duration: 8,
+  background: "#F4EBDD", camera: { from: { x: 0, y: 0, zoom: 1 }, to: { x: 0, y: 0, zoom: 1 } } };
+const graphicSpec = { ...graphicBase, graphics: [
+  { id: "text-one", type: "text", x: 540, y: 200, depth: 0.9, text: "A title", size: 64, color: "#292521" },
+  { id: "rect-one", type: "rect", x: 540, y: 500, depth: 0.5, width: 300, height: 160, fill: "#D76343" },
+  { id: "circle-one", type: "circle", x: 540, y: 800, depth: 0.5, radius: 80, fill: "#F3AF45" },
+  { id: "line-one", type: "line", x: 540, y: 1000, depth: 0.5, points: [[-100, 0], [100, 0]], stroke: "#292521" },
+  { id: "polygon-one", type: "polygon", x: 540, y: 1200, depth: 0.5, points: [[0, -80], [80, 80], [-80, 80]], fill: "#86AEA2" }
+] };
+assert.deepEqual(validateSceneSpec(graphicSpec), [], "all supported graphic primitives must validate");
+assert.ok(validateSceneSpec({ ...graphicSpec, graphics: [{ ...graphicSpec.graphics[0], text: "x".repeat(161) }] }).some((e) => e.includes("1–160")));
+assert.ok(validateSceneSpec({ ...graphicSpec, graphics: [{ ...graphicSpec.graphics[1], fill: "url(https://invalid)" }] }).some((e) => e.includes("hex color")));
+assert.ok(validateSceneSpec({ ...graphicSpec, graphics: [{ ...graphicSpec.graphics[3], points: [[0, 0]] }] }).some((e) => e.includes("invalid line points")));
+assert.ok(validateSceneSpec({ ...graphicSpec, graphics: [{ ...graphicSpec.graphics[1], lineWidth: 0 }] }).some((e) => e.includes("lineWidth")));
+
 const invalidCases = [
   [{ ...spec, aspect: "16:9" }, "aspect"],
   [{ ...spec, id: "../escape" }, "identifier"],

@@ -3,10 +3,10 @@ name: Render Captioned Tree Rain Portrait Pilot # deterministic portrait pilot
 on:
   push:
     branches:
-      - pilot-tree-rain
+      - improve-captions-motion
     paths:
       - "pilots/tree-rain/**"
-      - ".github/workflows/improve-captions-motion.yml"
+      - ".github/workflows/captioned-pilot.yml"
   workflow_dispatch:
 
 permissions:

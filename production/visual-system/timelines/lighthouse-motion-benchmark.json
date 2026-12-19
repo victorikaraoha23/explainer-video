@@ -8,8 +8,8 @@
   "narration": "",
   "events": [],
   "scenes": [
-    { "title": "A lighthouse above the coast", "spec": "examples/lighthouse-establishing-shot.json" },
-    { "title": "The light goes out", "spec": "examples/lighthouse-storm-transition.json" },
-    { "title": "Lights along the shore", "spec": "examples/lighthouse-shoreline-lights.json" }
+    { "title": "A lighthouse above the coast", "spec": "../examples/lighthouse-establishing-shot.json" },
+    { "title": "The light goes out", "spec": "../examples/lighthouse-storm-transition.json" },
+    { "title": "Lights along the shore", "spec": "../examples/lighthouse-shoreline-lights.json" }
   ]
 }

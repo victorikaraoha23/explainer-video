@@ -72,7 +72,6 @@ jobs:
           import pathlib
           import subprocess
           import tempfile
-          import time
           import urllib.parse
 
           endpoint = "https://animation-image-generator.victorikaraoha23.workers.dev"
@@ -118,10 +117,6 @@ jobs:
                           )
                       generation_result = json.loads(body)
                       print(f"Image provider for {item['file']}: {generation_result.get('provider', 'unknown')}")
-                      if generation_result.get("provider") == "pollinations-classic" and item is not prompts[-1]:
-                          print("Pollinations free fallback rate limit: waiting 46 seconds before the next image.")
-                          time.sleep(46)
-
                       download = subprocess.run(
                           ["curl", "--fail", "--silent", "--show-error", "-o", temp.name,
                            "-H", "Authorization: Bearer " + token, asset_url],
@@ -134,8 +129,10 @@ jobs:
                           f"R2 cache lookup failed for {item['file']}: HTTP {status}: {detail}"
                       )
 
-              if len(image) < 50000 or not image.startswith(b"\xff\xd8"):
-                  raise RuntimeError(f"Invalid or incomplete JPEG for {item['file']} ({len(image)} bytes)")
+              is_jpeg = image.startswith(b"\xff\xd8\xff")
+              is_png = image.startswith(b"\x89PNG\r\n\x1a\n")
+              if len(image) < 50000 or not (is_jpeg or is_png):
+                  raise RuntimeError(f"Invalid or incomplete JPEG/PNG for {item['file']} ({len(image)} bytes)")
               destination = out_dir / item["file"]
               destination.write_bytes(image)
               print(f"Ready {item['file']}: {len(image)} bytes")

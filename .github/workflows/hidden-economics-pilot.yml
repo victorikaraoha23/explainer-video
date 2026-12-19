@@ -65,20 +65,8 @@ jobs:
           test -x "$CHROME_PATH"
           echo "CHROME_PATH=$CHROME_PATH" >> "$GITHUB_ENV"
 
-      - name: Test Worker image validation
-        run: python core/tests/test_visual_asset_cache.py
-
-      - name: Generate artwork through existing Cloudflare Worker
-        env:
-          IMAGE_API_TOKEN: ${{ secrets.CLOUDFLARE_IMAGE_API_TOKEN }}
-        run: |
-          set -euo pipefail
-          test -n "$IMAGE_API_TOKEN"
-          python core/scripts/prepare_visual_assets.py \
-            --prompts production/visual-system/assets/supermarket-pilot-prompts.json \
-            --output assets/visual/hidden-economics \
-            --manifest artifacts/asset-manifest.json \
-            --endpoint https://animation-assets.agentschat.space
+      - name: Syntax-check native paper-cut animation
+        run: node --check pilots/hidden-economics/supermarket-paper-cutout.js
 
       - name: Run scene specification tests
         run: |

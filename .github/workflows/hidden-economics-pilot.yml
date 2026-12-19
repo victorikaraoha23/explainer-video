@@ -82,9 +82,7 @@ jobs:
             --prompts production/visual-system/assets/supermarket-pilot-prompts.json \
             --output assets/visual/hidden-economics \
             --manifest artifacts/asset-manifest.json \
-            --endpoint https://animation-image-generator.victorikaraoha23.workers.dev \
-            --endpoint https://animation-image-generator.victorikaraoha23.workers.dev "${REGENERATE_FLAG[@]}"
-
+            --endpoint https://animation-image-generator.victorikaraoha23.workers.dev
       - name: Test content-addressed artwork cache
         run: python core/tests/test_visual_asset_cache.py
 

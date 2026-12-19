@@ -71,6 +71,9 @@ jobs:
           test -x "$CHROME_PATH"
           echo "CHROME_PATH=$CHROME_PATH" >> "$GITHUB_ENV"
 
+      - name: Test content-addressed artwork cache
+        run: python core/tests/test_visual_asset_cache.py
+
       - name: Generate or reuse versioned R2 artwork
         env:
           IMAGE_API_TOKEN: ${{ secrets.CLOUDFLARE_IMAGE_API_TOKEN }}
@@ -83,9 +86,6 @@ jobs:
             --output assets/visual/hidden-economics \
             --manifest artifacts/asset-manifest.json \
             --endpoint https://animation-image-generator.victorikaraoha23.workers.dev
-      - name: Test content-addressed artwork cache
-        run: python core/tests/test_visual_asset_cache.py
-
       - name: Run scene specification tests
         run: |
           node core/tests/scene-spec.test.mjs

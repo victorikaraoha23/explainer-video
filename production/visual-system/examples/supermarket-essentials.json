@@ -121,7 +121,8 @@
           "end": 10,
           "amplitude": 8
         }
-      ]
+      ],
+      "role": "environment"
     }
   ]
 }

@@ -9,14 +9,15 @@ on:
       - feature/supermarket-pilot-directed-rebuild
     paths:
       - "core/runtime/scene-spec.js"
-      - "core/runtime/scene-sequence.js"
-      - "core/tests/scene-spec.test.mjs"
-      - "core/tests/test_visual_asset_cache.py"
+      - "core/runtime/**"
+      - "core/tests/**"
       - "core/scripts/**"
       - "production/visual-system/scene-spec.schema.json"
       - "core/build-film.mjs"
       - "core/render/**"
       - "core/audio/**"
+      - "package.json"
+      - "package-lock.json"
       - "production/visual-system/**"
       - "pilots/hidden-economics/**"
       - ".github/workflows/hidden-economics-pilot.yml"
@@ -66,9 +67,15 @@ jobs:
           test -x "$CHROME_PATH"
           echo "CHROME_PATH=$CHROME_PATH" >> "$GITHUB_ENV"
 
-      - name: Syntax-check native paper-cut animation
-        run: node --check pilots/hidden-economics/supermarket-paper-cutout.js
+      - name: Syntax-check renderer and pilot modules
+        run: |
+          set -euo pipefail
+          node --check core/build-film.mjs
+          node --check core/render/readcheck.mjs
+          node --check core/render/render-video.mjs
+          node --check pilots/hidden-economics/supermarket-paper-cutout.js
           node --check pilots/hidden-economics/supermarket-directed.js
+          python -m py_compile core/audio/tts_align.py core/audio/mix_master.py
 
       - name: Run scene specification tests
         run: |
@@ -77,6 +84,7 @@ jobs:
 
       - name: Run portrait readcheck
         run: |
+          set -euo pipefail
           mkdir -p artifacts
           node core/render/readcheck.mjs pilots/hidden-economics --aspect 9:16 | tee artifacts/readcheck.json
 

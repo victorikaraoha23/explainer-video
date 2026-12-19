@@ -18,7 +18,7 @@ jobs:
       - name: Generate Pollinations storyboard images
         env:
           POLLINATIONS_API_KEY: ${{ secrets.POLLINATIONS_API_KEY }}
-          POLLINATIONS_IMAGE_MODEL: recraft/recraft-v4.1-pro-vector
+          POLLINATIONS_IMAGE_MODEL: bytedance-seed/seedream-5-5
           MAX_IMAGES: ${{ inputs.max_images }}
         run: node production/visual-system/generate-assets.mjs
       - name: Upload generated images for review

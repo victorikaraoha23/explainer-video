@@ -236,6 +236,8 @@ async function testAudioPipeline() {
 
 async function testAllStylesReadcheck(styles) {
   console.log(`\n[6/8] Dual-Aspect (16:9 & 9:16) Headless Readcheck QA Across All ${styles.length} Styles`);
+  execFileSync(process.execPath, [path.join(REPO_ROOT, "core/tests/scene-spec.test.mjs")], { stdio: "inherit" });
+  execFileSync(process.execPath, [path.join(REPO_ROOT, "core/tests/scene-sequence.test.mjs")], { stdio: "inherit" });
   const browser = await launchHeadlessBrowser();
   const failures = [];
   try {

@@ -64,6 +64,7 @@ export async function buildCompleteFilm({
     let mixWav = null;
     try {
       let voiceWav = null;
+      let captionCues = [];
       if (withVoice && meta.narration) {
         voiceWav = path.join(tmpWork, "voice.wav");
         const outSrt = outMp4 ? outMp4.replace(/\.mp4$/i, ".srt") : path.join(tmpWork, "captions.srt");
@@ -79,9 +80,15 @@ export async function buildCompleteFilm({
             voiceWav,
             "--out-srt",
             outSrt,
+            "--out-json",
+            outJson,
           ],
           { stdio: "pipe" }
         );
+        if (fs.existsSync(outJson)) {
+          const captionData = JSON.parse(fs.readFileSync(outJson, "utf8"));
+          captionCues = Array.isArray(captionData.cues) ? captionData.cues : [];
+        }
       }
 
       if (outMp4) {
@@ -114,6 +121,7 @@ export async function buildCompleteFilm({
         outWebp,
         outPoster,
         audioPath: mixWav,
+        captions: captionCues,
         browserInstance: browser,
       });
 

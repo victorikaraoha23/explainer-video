@@ -137,7 +137,7 @@
         },
         "asset": {
           "type": "string",
-          "pattern": "^[a-zA-Z0-9._/-]+\\.(png|jpe?g)$"
+          "pattern": "^[a-zA-Z0-9._/-]+\\.(png|jpe?g|webp)$"
         },
         "x": {
           "type": "number"
@@ -216,8 +216,26 @@
         },
         "to": {
           "type": "number"
+        },
+        "points": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 32,
+          "items": {
+            "type": "array",
+            "prefixItems": [{ "type": "number" }, { "type": "number" }],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        },
+        "orient": { "type": "boolean" }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "type": { "const": "path" } }, "required": ["type"] },
+          "then": { "required": ["points"] }
         }
-      }
+      ]
     },
     "graphicBase": {
       "type": "object",

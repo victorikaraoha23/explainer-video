@@ -4,9 +4,12 @@ on:
   push:
     branches:
       - main
+      - feature/layered-2.5d-animation
     paths:
       - "core/runtime/scene-spec.js"
       - "core/runtime/scene-sequence.js"
+      - "core/tests/scene-spec.test.mjs"
+      - "production/visual-system/scene-spec.schema.json"
       - "core/build-film.mjs"
       - "core/render/**"
       - "core/audio/**"

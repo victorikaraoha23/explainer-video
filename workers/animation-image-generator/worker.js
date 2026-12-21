@@ -149,23 +149,26 @@ export default {
       return json({ error: "Benchmark dimensions fixed at 1008x1792 (9:16)" }, 400);
     }
 
-    const key = typeof body.key === "string" ? body.key : "benchmarks/" + crypto.randomUUID() + ".jpg";
-    if (!/^[a-z0-9][a-z0-9/_-]{0,180}\.(?:png|jpe?g)$/.test(key) || key.includes("..")) {
-      return json({ error: "Invalid lowercase PNG/JPEG object key" }, 400);
+    const requestedKey = typeof body.key === "string" ? body.key : "benchmarks/" + crypto.randomUUID();
+    const keyStem = requestedKey.replace(/\.(?:png|jpe?g)$/i, "");
+    if (!/^[a-z0-9][a-z0-9/_-]{0,180}$/.test(keyStem) || keyStem.includes("..")) {
+      return json({ error: "Invalid lowercase image object key" }, 400);
     }
 
-    // Idempotency: a previously generated object is reused rather than billed again.
-    const cached = await env.ASSETS.get(key);
-    if (cached && cached.customMetadata?.provider === "pollinations-classic") {
-      // Remove legacy free-endpoint rate-limit placeholders; they are not valid artwork.
-      await env.ASSETS.delete(key);
-    } else if (cached) {
+    // Reuse format-derived and legacy keys without regenerating or billing again.
+    for (const candidate of [keyStem + ".png", keyStem + ".jpg", keyStem + ".jpeg"]) {
+      const cached = await env.ASSETS.get(candidate);
+      if (!cached) continue;
+      if (cached.customMetadata?.provider === "pollinations-classic") {
+        await env.ASSETS.delete(candidate);
+        continue;
+      }
       return json({
-        ok: true,
-        cached: true,
-        key,
+        ok: true, cached: true, key: candidate,
         provider: cached.customMetadata?.provider || "existing-r2-object",
-        bytes: cached.size
+        contentType: cached.httpMetadata?.contentType || (candidate.endsWith(".png") ? "image/png" : "image/jpeg"),
+        bytes: cached.size,
+        asset_url: url.origin + "/assets/" + candidate.split("/").map(encodeURIComponent).join("/")
       });
     }
 
@@ -191,15 +194,7 @@ export default {
       }
     }
 
-    const ext = key.toLowerCase().endsWith(".jpeg") ? "jpeg" : key.split(".").pop().toLowerCase();
-    if (ext !== generated.format.extension && !(ext === "jpeg" && generated.format.extension === "jpg") && !(ext === "jpg" && generated.format.extension === "png")) {
-      return json({
-        error: "Image extension does not match generated image",
-        generatedFormat: generated.format.extension,
-        requestedKey: key,
-        provider: generated.provider
-      }, 422);
-    }
+    const key = keyStem + "." + generated.format.extension;
 
     await env.ASSETS.put(key, generated.bytes, {
       httpMetadata: {

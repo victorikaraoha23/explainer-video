@@ -107,7 +107,7 @@ export default {
       });
     }
 
-    if (!env.CLOUDFLARE_IMAGE_API_TOKEN || request.headers.get("authorization") !== "Bearer " + env.CLOUDFLARE_IMAGE_API_TOKEN) {
+    if (!env.AUTH_TOKEN || request.headers.get("authorization") !== "Bearer " + env.AUTH_TOKEN) {
       return json({ error: "Unauthorized" }, 401);
     }
 

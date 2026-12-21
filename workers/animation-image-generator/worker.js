@@ -107,8 +107,12 @@ export default {
       });
     }
 
-    if (!env.AUTH_TOKEN || request.headers.get("authorization") !== "Bearer " + env.AUTH_TOKEN) {
+    if (!env.CLOUDFLARE_IMAGE_API_TOKEN || request.headers.get("authorization") !== "Bearer " + env.CLOUDFLARE_IMAGE_API_TOKEN) {
       return json({ error: "Unauthorized" }, 401);
+    }
+
+    if (request.method === "GET" && url.pathname === "/test-auth") {
+      return json({ ok: true, service: "animation-image-generator", authenticated: true });
     }
 
     if (request.method === "GET" && url.pathname.startsWith("/assets/")) {
